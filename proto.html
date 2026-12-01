@@ -13,7 +13,7 @@
   --act:#1F6BFF; --act-soft:#EAF1FF; --act-ink:#FFFFFF;
   --ok:#0F8A47; --ok-bg:#E3F4EA; --warn:#8A5D00; --warn-bg:#FFF0C2; --warn-dot:#F0B400; --bad:#D42A31; --bad-bg:#FDE9EA;
   --l2:#00A84D; --l3:#EF7C1C; --l5:#996CAC; --bus:#3366CC; --walk:#A3A9B2;
-  --land:#F1EEE8; --road:#FFFFFF; --road-edge:#DDD7CC; --park:#D3E6C8; --campus:#E8E2EF; --label:#7A7368;
+  --land:#F6F6F3; --road:#FFFFFF; --road-edge:#D9DADD; --park:#D6EBCB; --campus:#E7EEF8; --label:#6E7176;
   --scrim:rgba(12,14,18,.38); --shadow:0 1px 2px rgba(16,18,21,.06),0 10px 28px rgba(16,18,21,.10);
   --banner:rgba(250,250,252,.96);
   --f-app:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
@@ -548,7 +548,7 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 .map,.dmap{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .map:active,.dmap:active{cursor:grabbing}
 .map>svg,.dmap>svg{will-change:transform;transform-origin:50% 50%}
-.dmap>svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible}
+.dmap>svg{position:absolute;left:0;top:50%;width:100%;height:340px;margin-top:-150px;display:block;overflow:visible}
 .handle{position:relative;touch-action:none;cursor:grab}
 .handle::after{content:"";position:absolute;left:-70px;right:-70px;top:-12px;bottom:-12px}
 .nv-sheet{transition:box-shadow .2s}
@@ -658,7 +658,7 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 .ns-btns .g{background:#8a8d93;color:#fff}
 .sheet.ns .hint{margin-top:2px}
 /* v1.3 네이버지도 디테일 */
-:root{--bldg:rgba(120,105,85,.09)}
+:root{--bldg:rgba(110,110,120,.055)}
 .nv-search{gap:10px;padding:0 12px 0 14px}
 .nv-search .nv-n{width:26px;height:26px;border-radius:50%;background:#03c75a;color:#fff;font:900 15px/26px var(--f-app);text-align:center;flex:none}
 .nv-search .ph{flex:1;color:var(--app-ink-3)}
@@ -1182,7 +1182,7 @@ const AREAS = [
   { pts: [[37.5762, 126.9744], [37.5762, 126.9794], [37.5860, 126.9794], [37.5860, 126.9744]], c: 'var(--park)', name: '경복궁', at: [37.5808, 126.9769] },
   { pts: [[37.5700, 126.9663], [37.5700, 126.9697], [37.5726, 126.9697], [37.5726, 126.9663]], c: 'var(--park)', name: '경희궁', at: [37.5716, 126.9680] },
   { pts: [[37.5645, 126.9735], [37.5645, 126.9765], [37.5668, 126.9765], [37.5668, 126.9735]], c: 'var(--park)', name: '덕수궁', at: [37.5650, 126.9750] },
-  { pts: [[37.5490, 126.9225], [37.5490, 126.9275], [37.5524, 126.9275], [37.5524, 126.9225]], c: 'var(--campus)', name: '홍익대학교', at: [37.5497, 126.9250] },
+  { pts: [[37.5490, 126.9225], [37.5490, 126.9275], [37.5524, 126.9275], [37.5524, 126.9225]], c: 'var(--campus)', name: '', at: [37.5497, 126.9250] },
 ];
 const LABELS = { hongdae: '홍대입구', sinchon: '신촌', ewha: '이대', ahyeon: '아현', chung: '충정로', seodaemun: '서대문', gwangStn: '광화문역', cityhall: '시청', euljiro1: '을지로입구', euljiro3: '을지로3가', jongno3: '종로3가', anguk: '안국', gyeongStn: '경복궁역' };
 
@@ -1196,9 +1196,10 @@ function mapSVG(opts) {
   s += `<rect x="-600" y="-900" width="1600" height="2200" fill="var(--land)"/>`;
   s += MAPDECO.base;
   AREAS.forEach(a => { s += `<path d="${ptsD(a.pts)}" fill="${a.c}"/>`; });
-  ROADS.forEach(r => { s += `<path d="${roadD(r)}" fill="none" stroke="var(--road-edge)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`; });
-  ROADS.forEach(r => { s += `<path d="${roadD(r)}" fill="none" stroke="var(--road)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`; });
-  AREAS.forEach(a => { const [x, y] = pj(a.at); s += `<text x="${x}" y="${y}" font-size="8" text-anchor="middle" fill="var(--label)" font-family="var(--f-app)">${a.name}</text>`; });
+  const ART = { 0: ['#F2CF6B', '#FCE7A4'], 1: ['#F2CF6B', '#FCE7A4'], 4: ['#F2CF6B', '#FCE7A4'], 2: ['#EFA65A', '#F8C88E'], 6: ['#EFA65A', '#F8C88E'] };
+  ROADS.forEach((r, i) => { s += `<path d="${roadD(r)}" fill="none" stroke="${ART[i] ? ART[i][0] : 'var(--road-edge)'}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`; });
+  ROADS.forEach((r, i) => { s += `<path d="${roadD(r)}" fill="none" stroke="${ART[i] ? ART[i][1] : 'var(--road)'}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`; });
+  AREAS.forEach(a => { const [x, y] = pj(a.at); s += `<text x="${x}" y="${y}" font-size="8" text-anchor="middle" fill="${a.c === 'var(--park)' ? '#3E8E3A' : 'var(--label)'}" font-family="var(--f-app)">${a.name}</text>`; });
   s += MAPDECO.poi + NETSVG.lines;
   const draw = (rid, strong) => {
     const r = ROUTES[rid];
@@ -1832,7 +1833,7 @@ function nvDetail() {
   const foot = arrC
     ? `<div class="dt-foot"><div class="ft-l"><b class="num">${fmt(p.recL)} 출발</b><span>${arrTxt(p).txt} 도착</span></div><button class="ft-o ${S.watch ? 'on' : ''}" data-act="watch">${S.watch ? '변동 알림 켬' : '변동 알림'}</button><button class="ft-p ${S.alarm ? 'on' : ''}" data-act="alarm">${S.alarm ? '출발 알림 켬' : '출발 알림'}</button></div>`
     : `<div class="dt-foot"><div class="ft-l"><b class="num">${sim.arrive - sim.leave}분</b><span>${apm(sim.arrive)} 도착</span></div><button class="ft-o" data-act="toast" data-msg="시연에서는 준비하지 않았어요">미리보기</button><button class="ft-p" data-act="toast" data-msg="시연에서는 준비하지 않았어요">안내시작</button></div>`;
-  return `<div class="dmap"><button class="iconbtn back" data-act="go-list" aria-label="경로 목록으로">${ICON.back}</button>${mapSVG({ viewBox: routeViewBox(id), routeId: id })}${dtChips()}<span class="nv-logo">NAVER</span></div>
+  return `<div class="dmap"><button class="iconbtn back" data-act="go-list" aria-label="경로 목록으로">${ICON.back}</button>${mapSVG({ viewBox: routeViewBox(id, 375, 150), routeId: id })}${dtChips()}<span class="nv-logo">NAVER</span></div>
   <div class="dsheet nv-ds"><div class="handle"></div>
     <div class="dt-head">${head}${nvBar(sim)}</div>
     <div class="dt-basis"><span class="num">${fmt(S.now)}</span> 기준${arrC ? ` <span data-live="status" data-r="${id}"></span>` : ` (출발 대기 ${Math.max(0, Math.round(firstRide(sim).dep - S.now - 1))}분)`}</div>
@@ -2592,23 +2593,47 @@ const HCHIPS = [['음식점', '#ff6a1f', '●'], ['카페', '#a0693f', '●'], [
 // 지도 장식은 한 번만 만든다(고정 시드라 매번 같은 모양)
 const MAPDECO = (() => {
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  let blk = '', alley = '';
-  for (let x = -320; x < 760; x += 16) for (let y = -420; y < 560; y += 14) {
-    if (rnd() < .42) continue;
-    const w = 6 + rnd() * 6, h = 5 + rnd() * 4;
-    blk += `M${(x + rnd() * 3).toFixed(1)} ${(y + rnd() * 3).toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h${(-w).toFixed(1)}z`;
+  // 골목: 방향이 조금씩 꺾이는 실제 길 모양
+  const segs = []; let alley = '';
+  for (let i = 0; i < 150; i++) {
+    let x = -320 + rnd() * 1080, y = -420 + rnd() * 980, a = rnd() * Math.PI * 2; alley += `M${x.toFixed(1)} ${y.toFixed(1)}`;
+    const n = 2 + Math.floor(rnd() * 4);
+    for (let k = 0; k < n; k++) { const L = 14 + rnd() * 26; a += (rnd() - .5) * .7; const x2 = x + Math.cos(a) * L, y2 = y + Math.sin(a) * L; segs.push([x, y, x2, y2, 1.6]); alley += `L${x2.toFixed(1)} ${y2.toFixed(1)}`; x = x2; y = y2; }
   }
-  for (let i = 0; i < 120; i++) {
-    const x = -320 + rnd() * 1080, y = -420 + rnd() * 980, horiz = rnd() < .5, len = 30 + rnd() * 80;
-    alley += horiz ? `M${x.toFixed(0)} ${y.toFixed(0)}h${len.toFixed(0)}` : `M${x.toFixed(0)} ${y.toFixed(0)}v${len.toFixed(0)}`;
-  }
-  const base = `<path d="${blk}" fill="var(--bldg)"/><path d="${alley}" stroke="var(--road)" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  ROADS.forEach(r => r.forEach((p, k) => { if (!k) return; const [a1, b1] = pj(r[k - 1]), [a2, b2] = pj(p); segs.push([a1, b1, a2, b2, 4.8]); }));
+  // 건물: 길을 따라 비스듬히 늘어선 크기 제각각의 건물
+  let bld = '';
+  segs.forEach(([x1, y1, x2, y2, hw]) => {
+    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy); if (L < 4) return;
+    const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+    for (let t = 2; t < L - 3; t += 4.5 + rnd() * 4) {
+      [-1, 1].forEach(sd => {
+        if (rnd() < .3) return;
+        const w = 3 + rnd() * 4, d = 3 + rnd() * 5, off = hw + 1 + rnd() * 1.6, sk = (rnd() - .5) * .8;
+        const bx = x1 + ux * t + nx * off * sd, by = y1 + uy * t + ny * off * sd;
+        const P1 = [bx, by], P2 = [bx + ux * w, by + uy * w], P3 = [bx + ux * (w + sk) + nx * d * sd, by + uy * (w + sk) + ny * d * sd], P4 = [bx + ux * sk + nx * d * sd, by + uy * sk + ny * d * sd];
+        bld += 'M' + [P1, P2, P3, P4].map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z';
+      });
+    }
+  });
+  // 주거·상업 지역 색: 둥글고 불규칙한 덩어리
+  let tint = '';
+  const blob = (cx, cy, r, col, op) => { const n = 8, pts = []; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, rr = r * (.7 + rnd() * .5); pts.push([cx + Math.cos(a) * rr * 1.3, cy + Math.sin(a) * rr]); }
+    let d = ''; pts.forEach((q, k) => { const nx2 = pts[(k + 1) % n], mx = (q[0] + nx2[0]) / 2, my = (q[1] + nx2[1]) / 2; d += (k ? '' : `M${((pts[n - 1][0] + q[0]) / 2).toFixed(1)} ${((pts[n - 1][1] + q[1]) / 2).toFixed(1)}`) + `Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`; });
+    return `<path d="${d}Z" fill="${col}" opacity="${op}"/>`; };
+  for (let k = 0; k < 22; k++) tint += blob(-200 + rnd() * 800, -300 + rnd() * 700, 22 + rnd() * 30, rnd() < .7 ? '#F6E4DC' : '#EFE9F6', .7);
+  const mt = [[37.5925, 126.9500], [37.5930, 126.9650], [37.5850, 126.9680], [37.5790, 126.9620], [37.5800, 126.9520]];
+  tint += `<path d="${ptsD(mt)}" fill="var(--park)"/>`;
+  const gu = [[37.6000, 126.9330], [37.5800, 126.9420], [37.5690, 126.9560], [37.5640, 126.9640], [37.5560, 126.9690], [37.5450, 126.9700]];
+  const gu2 = [[37.5450, 126.9000], [37.5530, 126.9300], [37.5560, 126.9530], [37.5640, 126.9640]];
+  tint += `<path d="${roadD(gu)}" fill="none" stroke="#D27FB0" stroke-width="1.3" stroke-dasharray="1.2 2.6" stroke-linecap="round"/><path d="${roadD(gu2)}" fill="none" stroke="#D27FB0" stroke-width="1.3" stroke-dasharray="1.2 2.6" stroke-linecap="round"/>`;
+  const base = tint + `<path d="${bld}" fill="#E8E8EB" stroke="#DCDCE0" stroke-width=".35"/><path d="${alley}" stroke="#E2E3E6" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="${alley}" stroke="var(--road)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
   const CAT = [['#ff6a1f', ['칼국수집', '돈까스 하우스', '골목 분식', '한옥 백반', '순대국밥', '마포 갈비', '수제버거', '쌀국수']], ['#a0693f', ['커피 다락', '오후 세시', '브루잉랩', '모퉁이 카페', '베이커리 숲']], ['#2f74ff', ['편의점', '문구점', '꽃집']], ['#e5484d', ['내과의원', '약국']], ['#0ca678', ['은행']]];
   const hubs = ['hongdae', 'sinchon', 'ewha', 'ahyeon', 'chung', 'seodaemun', 'gwangStn', 'cityhall', 'euljiro1', 'gyeongStn', 'anguk', 'donggyo', 'jongno3'];
   let poi = '';
   hubs.forEach(h => {
     const [cx, cy] = pj(P[h]);
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 2; k++) {
       const c = CAT[Math.floor(rnd() * rnd() * CAT.length)], nm = c[1][Math.floor(rnd() * c[1].length)];
       const ang = rnd() * Math.PI * 2, rad = 16 + rnd() * 24, x = cx + Math.cos(ang) * rad * 1.3, y = cy + Math.sin(ang) * rad;
       if (Object.values(NETS).some(q => { const [sx, sy] = pj(q); return Math.abs(sx - x) < 26 && Math.abs(sy - y) < 9; })) continue;
@@ -2618,6 +2643,23 @@ const MAPDECO = (() => {
   });
   ['hongdaeBus', 'donggyo', 'sinchonBus', 'ewhaBus', 'ahyeonBus', 'chungBus', 'seodaemunBus', 'museum', 'gwangBus'].forEach(b => {
     const [x, y] = pj(P[b]); poi += `<rect x="${(x - 2.6).toFixed(1)}" y="${(y + 4).toFixed(1)}" width="5.2" height="5.2" rx="1.2" fill="var(--bus)" stroke="#fff" stroke-width=".8"/>`;
+  });
+  const ic = {
+    univ: ['#4A8FE0', '<path d="M-3 -.6 0-2.2 3-.6 0 1z" fill="#fff"/><path d="M-1.8 .3v1.2c1 .8 2.6 .8 3.6 0V.3" fill="#fff"/>'],
+    hosp: ['#E5484D', '<path d="M-.8-2.6h1.6v1.8h1.8v1.6H.8v1.8H-.8V.8h-1.8V-.8h1.8z" fill="#fff"/>'],
+    gov: ['#8A8F98', '<path d="M-2.6 2.2h5.2M-2 1.6V-.6M0 1.6V-.6M2 1.6V-.6M-2.8-1h5.6L0-2.8z" stroke="#fff" stroke-width=".8" fill="#fff"/>'],
+    mt: ['#4CAF50', '<path d="M-2.8 2 0-2.4 2.8 2z" fill="#fff"/>'],
+  };
+  const LM = [['univ', [37.5650, 126.9387], '연세대학교', '신촌캠퍼스', '#3D7FD6'], ['univ', [37.5509, 126.9250], '홍익대학교', '서울캠퍼스', '#3D7FD6'], ['gov', [37.5791, 126.9368], '서대문구청', '', '#6E7176'],
+    ['mt', [37.5862, 126.9582], '인왕산', '(339.8m)', '#3E8E3A']];
+  LM.forEach(([k, at, a, b, col]) => {
+    const [x, y] = pj(at);
+    poi += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="4.8" fill="${ic[k][0]}" stroke="#fff" stroke-width="1"/>${ic[k][1]}` +
+      `<text y="12" font-size="6.4" font-weight="700" text-anchor="middle" fill="${col}" font-family="var(--f-app)" paint-order="stroke" stroke="var(--land)" stroke-width="2">${a}</text>` +
+      (b ? `<text y="19.5" font-size="6.4" font-weight="700" text-anchor="middle" fill="${col}" font-family="var(--f-app)" paint-order="stroke" stroke="var(--land)" stroke-width="2">${b}</text>` : '') + '</g>';
+  });
+  [[37.5600, 126.9300], [37.5688, 126.9520], [37.5546, 126.9512], [37.5735, 126.9690], [37.5525, 126.9262], [37.5630, 126.9590]].forEach(at => {
+    const [x, y] = pj(at); poi += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="4" fill="#fff" stroke="#5B6068" stroke-width="1"/><path d="M-2.2-.9h3.2v1.8h-3.2zM1 -.3l1.4-.8v2.2L1 .3" fill="#5B6068"/></g>`;
   });
   return { base, poi };
 })();
