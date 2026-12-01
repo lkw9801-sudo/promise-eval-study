@@ -594,7 +594,7 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 /* 가장자리에서 밀어서 뒤로 */
 .ix-edge{position:absolute;left:0;top:48px;bottom:0;width:20px;z-index:35;touch-action:none}
 /* 상세: 지도/시트 높이 조절 */
-.dmap.snap{transition:height .25s cubic-bezier(.2,.8,.2,1)}
+.dmap.snap{transition:height .34s cubic-bezier(.22,.8,.25,1)}
 @media (prefers-reduced-motion:reduce){.view.vin-f,.view.vin-b,.sheet.sh-in,.scrim.sc-in,.nv-sc,.dmap.snap{animation:none;transition:none}}
 
 /* v1.2 */
@@ -2327,7 +2327,7 @@ function zoomAt(el, key, f, cx, cy) {
   t.x = px - (px - t.x) * g; t.y = py - (py - t.y) * g; t.k = k2; clampMT(t, el);
 }
 // ----- 포인터 제스처 (마우스·터치 공통) -----
-const PT = new Map(); let G = null;
+const PT = new Map(); let G = null, _mapTap = null;
 const ixHome = () => S.screen === 'home';
 $screen.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -2380,7 +2380,16 @@ $screen.addEventListener('pointermove', e => {
 function endGesture(e) {
   PT.delete(e.pointerId);
   if (!G) return; const g = G;
-  if (g.k === 'map') { if (PT.size === 0) { G = null; if (g.moved && !g.pinch) startInertia(g); } else { g.d0 = 0; } return; }
+  if (g.k === 'map') {
+    if (PT.size === 0) {
+      G = null; if (g.moved && !g.pinch) startInertia(g);
+      // 상세 화면: 지도를 한 번 탭하면 시트가 아래로 내려가며 지도가 넓어짐(다시 탭하면 원래대로)
+      if (!g.moved && !g.pinch && S.screen === 'detail') { clearTimeout(_mapTap); _mapTap = setTimeout(() => {
+        const dm = $screen.querySelector('.dmap'); if (!dm) return; const big = Math.min(280, Math.round(innerHeight * .42));
+        const to = UI.dmh < big ? big : UI.dmBase; dm.classList.add('snap'); dm.style.height = to + 'px'; UI.dmh = to; }, 240); }
+    } else { g.d0 = 0; }
+    return;
+  }
   G = null;
   if (g.k === 'hs') {
     const dy = e.clientY - g.y0, want = !g.moved ? (UI.hs === 'min' ? 'open' : 'min') : dy > 24 ? 'min' : dy < -24 ? 'open' : UI.hs;
@@ -2411,6 +2420,7 @@ $screen.addEventListener('wheel', e => {
   zoomAt(m, key, Math.exp(-e.deltaY * .0016), e.clientX, e.clientY); applyMT(false);
 }, { passive: false });
 $screen.addEventListener('dblclick', e => {
+  clearTimeout(_mapTap);
   const m = e.target.closest('.map, .dmap'); if (!m || e.target.closest('button')) return;
   const key = mapKey(); if (!key) return; const t = UI.mt[key] || (UI.mt[key] = { x: 0, y: 0, k: 1 });
   if (t.k > 1.05) { t.x = 0; t.y = 0; t.k = 1; } else zoomAt(m, key, 1.9, e.clientX, e.clientY);
