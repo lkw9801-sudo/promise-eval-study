@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>약속 탑승권 · 화면 평가</title>
+<title>길찾기</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1465,7 +1465,7 @@ function ticketHTML(p) {
   const lastLegs = isLive() && LV.built ? p.route.legs.filter(l => l.t === 'ride' && LV.built.meta[l.runs] && LV.built.meta[l.runs].lastCar != null) : [];
   const lastFact = lastLegs.length ? `<div class="fact risk" style="margin-top:10px"><b>오늘 막차 기준</b>${lastLegs.map(l => `${LINES[l.line].name} ${l.from} 막차 ${fmt(Math.floor(LV.built.meta[l.runs].lastCar))}`).join(' · ')}. 늦어도 ${fmt(p.dlL)}에 출발해야 이 경로로 갈 수 있어요.</div>` : '';
   return `<div class="ticket" id="ticket">
-    <div class="t-head"><b>약속 탑승권</b><span class="num">${dateDot()} ${fmt(p.target)} · 경복궁 광화문</span></div>
+    <div class="t-head"><b>권장 출발</b><span class="num">${dateDot()} ${fmt(p.target)} · 경복궁 광화문</span></div>
     <div class="t-main">
       <div class="t-row"><div><div class="t-cap">권장 출발</div><div class="t-big">${fmt(p.recL)}</div></div><div data-live="status" data-r="${id}" data-nosub="1"></div></div>
       <div class="t-sent">${fmt(p.recL)}에 홍대입구역에서 출발하면 <b>${fmt(rec.arrive)} 도착</b>, 약속 ${early}분 전이에요.</div>
@@ -1719,7 +1719,7 @@ function nvCardC(p, top) {
     <div class="nv-line2">${arrTxt(p).txt} 도착 <b class="pct">${pctOf(p) ?? ''}%</b> · 약속 ${arrTxt(p).early} 전</div><div class="nv-line3">${FARE[id]} · 환승 ${p.rec.xfers}회 · 도보 ${p.rec.walk}분</div>
     ${S.evid ? `<div class="nv-why">${shortWhy(p.rec)}</div>` : ''}
     ${nvBar(p.rec)}${nvSteps(p.rec, false)}
-    <button class="nv-btn pri" data-act="open" data-r="${id}">약속 탑승권 보기</button></div>`;
+    <button class="nv-btn" data-act="open" data-r="${id}">경로 자세히 보기</button></div>`;
 }
 function nvTrip(id, sim, tag, live) {
   if (!sim) return offCard(id);
