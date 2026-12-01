@@ -44,11 +44,12 @@ p{margin:0 0 12px}
 .task .top button{border:0;background:#e5302f;border-radius:8px;padding:8px 12px;font:700 13px inherit;font-family:inherit;color:#fff;flex:none;white-space:nowrap;box-shadow:0 1px 4px #e5302f66}
 .task .frame{flex:1;min-height:0;display:flex;justify-content:center;background:#e9ebef}
 .task iframe{width:100%;max-width:440px;height:100%;border:0;background:#fff}
-.task .ans{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px}
-.task .ans .row{display:flex;gap:8px;align-items:center;justify-content:center;max-width:440px;width:100%;margin:0 auto}
+.task .ans{padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:row;align-items:center;gap:8px}
+.task .ans .row{display:flex;gap:6px;align-items:center;flex:none;margin:0}
+.task .ans label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .task .ans label{font-size:13px;color:var(--ink2);white-space:nowrap}
-.task select{font:600 18px inherit;font-family:inherit;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:#fff}
-.task .ans .btn{max-width:440px;margin:0 auto;padding:13px}
+.task select{font:600 16px inherit;font-family:inherit;padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.task .ans .btn{flex:1;min-width:0;max-width:none;margin:0;padding:13px 8px;font-size:15px}
 .modal{position:fixed;inset:0;background:rgba(10,12,16,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .modal .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
 /* 문항 */
@@ -92,7 +93,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261202d'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261202e'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -272,7 +273,7 @@ function rTask(s) {
     <div class="frame"><iframe id="fr" title="앱 화면" src="${CFG.PROTO}?study=1&mode=${s.mode}&n=${n}&p=${S.pid}&v=${CFG.BUILD}"></iframe></div>
     <div class="ans">
       <div class="row"><label>정한 출발 시각</label>
-        <select id="hh"><option value="">시</option>${hours.map(h => `<option value="${h}">${hl(h)}</option>`).join('')}</select>
+        <select id="hh"><option value="">출발 시</option>${hours.map(h => `<option value="${h}">${hl(h)}</option>`).join('')}</select>
         <select id="mm"><option value="">분</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i}">${String(i).padStart(2, '0')}분</option>`).join('')}</select>
       </div>
       <button class="btn" id="ok" disabled>이 시각으로 정했어요</button>
