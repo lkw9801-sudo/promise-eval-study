@@ -2530,12 +2530,12 @@ const HCHIPS = [['음식점', '#ff6a1f', '●'], ['카페', '#a0693f', '●'], [
 const MAPDECO = (() => {
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   let blk = '', alley = '';
-  for (let x = -320; x < 760; x += 14) for (let y = -420; y < 560; y += 12) {
-    if (rnd() < .3) continue;
+  for (let x = -320; x < 760; x += 16) for (let y = -420; y < 560; y += 14) {
+    if (rnd() < .42) continue;
     const w = 6 + rnd() * 6, h = 5 + rnd() * 4;
     blk += `M${(x + rnd() * 3).toFixed(1)} ${(y + rnd() * 3).toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h${(-w).toFixed(1)}z`;
   }
-  for (let i = 0; i < 180; i++) {
+  for (let i = 0; i < 120; i++) {
     const x = -320 + rnd() * 1080, y = -420 + rnd() * 980, horiz = rnd() < .5, len = 30 + rnd() * 80;
     alley += horiz ? `M${x.toFixed(0)} ${y.toFixed(0)}h${len.toFixed(0)}` : `M${x.toFixed(0)} ${y.toFixed(0)}v${len.toFixed(0)}`;
   }
