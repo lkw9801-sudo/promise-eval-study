@@ -1956,7 +1956,7 @@ const ACT = {
   },
   'close-sheet': () => { S.sheet = null; render(); },
   'tstep': d => { const [lo, hi] = timeBounds(); S.draft.time = Math.max(lo, Math.min(hi, S.draft.time + +d.v)); render(); },
-  'kind': d => { S.draft.kind = d.k; S.kindMiss = false; render(); },
+  'kind': d => { S.draft.kind = S.draft.kind === d.k ? null : d.k; S.kindMiss = false; render(); },   // 다시 누르면 선택 취소
   'dep-now': () => { S.sheet = null; S.q = { ...S.q, type: 'now', time: null }; snapNow(); recheck('출발 시간 다시 설정'); render(); },
   'sheet-ok': () => {
     if (STUDY && S.sheet === 'arr' && !S.draft.kind) { S.kindMiss = true; render(); return; }
