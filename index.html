@@ -74,8 +74,10 @@ p{margin:0 0 12px}
 .scale.s7{grid-template-columns:repeat(7,1fr);gap:4px}
 .cf{display:flex;align-items:center;gap:12px}
 .cf input[type=range]{flex:1;height:34px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
-.cf input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#dde1e7}
+.cf input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--act) var(--p,0%),#dde1e7 var(--p,0%))}
 .cf input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#dde1e7}
+.cf input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--act)}
+.cf input[type=range].untouched::-moz-range-progress{background:transparent}
 .cf input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--act);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .cf input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--act);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .cf input[type=range].untouched::-webkit-slider-thumb{background:#fff;border:3px solid var(--act);animation:cfp 1.4s ease-in-out infinite}
@@ -103,7 +105,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261202m'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261202n'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -331,7 +333,7 @@ function rRate(s) {
       <div class="ends"><span>매우 어려웠다</span><span>보통이다</span><span>매우 쉬웠다</span></div></div>
     <div class="q" id="q_conf0"><p class="tx">방금 정한 출발 시각이 맞다는 확신은 어느 정도인가요?</p>
       <p class="sub">동그라미를 좌우로 움직이거나 막대를 눌러서 골라 주세요.</p>
-      <div class="cf"><input type="range" id="cf" min="0" max="100" step="1" value="${rec.conf ?? 50}" class="${rec.conf == null ? 'untouched' : ''}"><output id="cfv" class="${rec.conf == null ? 'na' : ''}">${rec.conf == null ? '–' : rec.conf}</output></div>
+      <div class="cf"><input type="range" id="cf" min="0" max="100" step="1" value="${rec.conf ?? 50}" class="${rec.conf == null ? 'untouched' : ''}" style="--p:${rec.conf == null ? 0 : rec.conf}%"><output id="cfv" class="${rec.conf == null ? 'na' : ''}">${rec.conf == null ? '–' : rec.conf}</output></div>
       <div class="ends"><span>전혀 확신 없다 (0)</span><span>반반이다 (50)</span><span>완전히 확신한다 (100)</span></div></div>
     <div class="q" id="q_route"><p class="tx">출발 시각을 정할 때, 어떤 경로를 기준으로 했나요?</p>
       <div class="opt1" id="routes">${ROUTE_OPTS.map(([v, t]) => `<button data-v="${v}" class="${rec.route === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
@@ -355,7 +357,7 @@ function rRate(s) {
   }));
   // 확신도 0~100
   const cf = document.getElementById('cf'), cfv = document.getElementById('cfv');
-  const setCf = () => { rec.conf = +cf.value; cf.classList.remove('untouched'); cfv.classList.remove('na'); cfv.textContent = cf.value; document.getElementById('q_conf0').classList.remove('miss'); save(); };
+  const setCf = () => { rec.conf = +cf.value; cf.style.setProperty('--p', cf.value + '%'); cf.classList.remove('untouched'); cfv.classList.remove('na'); cfv.textContent = cf.value; document.getElementById('q_conf0').classList.remove('miss'); save(); };
   cf.oninput = setCf; cf.onchange = setCf; cf.onpointerup = setCf; cf.onkeydown = () => setTimeout(setCf, 0);
   // 선택한 경로·이유
   document.querySelectorAll('#routes button').forEach(b => b.onclick = () => {
@@ -403,7 +405,7 @@ function rFinal() {
   $app.innerHTML = page(`
     <h2>마지막으로 비교해 주세요</h2>
     <div class="card">
-      <p style="font-weight:600">실제 약속 시각에 맞춰 출발해야 한다면, 두 화면 중 어느 화면을 쓰고 싶으세요?</p>
+      <p style="font-weight:600">실제 약속 시각에 맞춰 출발해야 한다면, 두 화면 중 어느 화면을 사용하고 싶으신가요?</p>
       <div class="cmp" id="cmp">${cmp}</div>
       <div class="chips" id="pick">${[1, 2].map(n => `<button class="chip ${f.pick === n ? 'on' : ''}" data-n="${n}">화면 ${n}</button>`).join('')}</div>
       <p class="small" style="margin:8px 0 0">화면 1·2는 앞에서 쓴 순서예요.</p>
@@ -413,12 +415,12 @@ function rFinal() {
       <textarea id="why" placeholder="자유롭게 적어 주세요">${f.why || ''}</textarea>
     </div>
     <div class="card">
-      <p style="font-weight:600">안내된 출발 시각에 맞춰 출발했는데 예상 도착보다 늦어진다면, 최대 몇 분까지 괜찮으세요?</p>
+      <p style="font-weight:600">안내된 출발 시각에 맞춰 출발했는데 예상 도착보다 늦어진다면, 최대 몇 분까지 괜찮으신가요?</p>
       <input type="number" inputmode="numeric" min="0" max="60" id="tol" placeholder="분 (예: 5, 0은 늦으면 안 됨)" value="${f.tol ?? ''}">
       <label class="small" style="display:block;margin-top:8px"><input type="checkbox" id="tolx" ${f.tolx ? 'checked' : ''}> 판단하기 어려워요</label>
     </div>
     <div class="card">
-      <p style="font-weight:600">그 범위 안에 도착할 확률이 최소 어느 정도여야 이 서비스를 믿고 쓰시겠어요?</p>
+      <p style="font-weight:600">그 범위 안에 도착할 확률이 최소 어느 정도여야 이 서비스를 사용하실 건가요?</p>
       <div class="chips" id="prob">${['70%', '80%', '90%', '95%', '99% 이상', '판단하기 어려워요'].map(v => `<button class="chip ${f.prob === v ? 'on' : ''}" data-v="${v}">${v}</button>`).join('')}</div>
     </div>
     <p class="err" id="er" hidden>선택한 화면은 꼭 답해 주세요.</p>
