@@ -541,6 +541,56 @@ html.study header.top,html.study .console,html.study #capbar,html.study #demoCap
 html.study .stage{display:block!important;max-width:none!important;margin:0!important;padding:0!important}
 html.study .phone-col{position:static!important;display:block!important;padding:0!important;margin:0!important}
 html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+/* ===== v1.1 인터랙션 레이어: 실제 지도 앱처럼 움직이게 (정보는 그대로) ===== */
+.map,.dmap{touch-action:none;cursor:grab}
+.map:active,.dmap:active{cursor:grabbing}
+.map svg,.dmap svg{will-change:transform;transform-origin:50% 50%}
+.handle{position:relative;touch-action:none;cursor:grab}
+.handle::after{content:"";position:absolute;left:-70px;right:-70px;top:-12px;bottom:-12px}
+.nv-sheet{transition:box-shadow .2s}
+.nv-sc{overflow:hidden;max-height:340px;transition:max-height .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.nv-sheet.min .nv-sc{max-height:0;opacity:0}
+.nv-sheet.min .nv-note{display:none}
+.nv-empty{padding:26px 4px 22px;text-align:center;font-size:14px;color:var(--app-ink-3);animation:ixfade .25s ease}
+.nv-chips span,.nv-fabs span,.nv-seg span,.nv-tabbar span,.nv-sub span{cursor:pointer;transition:background .15s,color .15s,transform .12s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.nv-chips span.on{background:var(--act);color:#fff}
+.nv-fabs span.on{color:var(--act);background:var(--act-soft)}
+.nv-fabs span.pulse{animation:ixpulse .7s ease-out}
+.nv-tabbar span.flash{background:var(--app-3)}
+.nv-sub span{transition:color .15s,border-color .2s}
+/* 눌렀을 때 살짝 들어가는 느낌 */
+.nv-chips span:active,.nv-fabs span:active,.nv-tabbar span:active,.nv-seg span:active{transform:scale(.94)}
+.nv-search:active,.nv-go:active,.nv-recent:active,.nv-btn:active,.rc:active,.iconbtn:active,.toggle2 button:active,.tp .steps button:active,.kinds button:active,.sheet .ok:active,.nv-time .t:active,.ft-p:active,.ft-o:active{transform:scale(.97)}
+.nv-recent:active,.nv-card:active{background:var(--app-2)}
+.nv-search,.nv-go,.nv-recent,.nv-btn,.iconbtn,.toggle2 button,.tp .steps button,.kinds button,.sheet .ok,.ft-p,.ft-o{transition:transform .12s,background .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+/* 화면 전환 */
+.view.vin-f{animation:ixInF .3s cubic-bezier(.2,.8,.2,1)}
+.view.vin-b{animation:ixInB .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes ixInF{from{transform:translateX(34px);opacity:.25}to{transform:none;opacity:1}}
+@keyframes ixInB{from{transform:translateX(-34px);opacity:.25}to{transform:none;opacity:1}}
+@keyframes ixfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes ixpulse{0%{box-shadow:0 0 0 0 rgba(31,107,255,.5)}100%{box-shadow:0 0 0 16px rgba(31,107,255,0)}}
+/* 바텀시트 */
+.sheet.sh-in{animation:ixUp .28s cubic-bezier(.2,.8,.2,1)}
+.scrim.sc-in{animation:ixScrim .25s ease}
+@keyframes ixUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes ixScrim{from{opacity:0}to{opacity:1}}
+.sheet.sh-out{transition:transform .2s ease-in;transform:translateY(105%)}
+.menu{animation:ixfade .15s ease}
+/* 경로 목록: 당겨서 새로고침 */
+.ix-ptr{position:absolute;left:50%;top:50px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--app);box-shadow:var(--shadow);display:grid;place-items:center;z-index:30;opacity:0;pointer-events:none;color:var(--act)}
+.ix-ptr svg{display:block}
+.ix-ptr.spin svg,.iconbtn.spin svg{animation:ixspin .7s linear infinite}
+@keyframes ixspin{to{transform:rotate(360deg)}}
+.view.refreshing .nv-card,.view.refreshing .rc{opacity:.45;transition:opacity .2s}
+.view.shimmer .nv-card{animation:ixfade .35s ease}
+.nv-od .iconbtn.rot svg{animation:ixrot .35s ease}
+@keyframes ixrot{to{transform:rotate(180deg)}}
+/* 가장자리에서 밀어서 뒤로 */
+.ix-edge{position:absolute;left:0;top:48px;bottom:0;width:20px;z-index:35;touch-action:none}
+/* 상세: 지도/시트 높이 조절 */
+.dmap.snap{transition:height .25s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.view.vin-f,.view.vin-b,.sheet.sh-in,.scrim.sc-in,.nv-sc,.dmap.snap{animation:none;transition:none}}
 </style>
 <header class="top">
   <div>
@@ -1138,7 +1188,7 @@ function headHTML() { return nvHead(); }
 function headHTML_old() {
   return `<div class="rhead"><button class="iconbtn" data-act="go-home" aria-label="뒤로">${ICON.back}</button>
     <div class="od"><div class="od-row"><span class="dot s"></span>홍대입구역</div><div class="od-row"><span class="dot e"></span>경복궁 광화문(정문)</div></div>
-    ${S.cond === 'B' ? `<button class="iconbtn" data-act="menu" aria-label="더보기">${ICON.more}</button>` : `<button class="iconbtn" data-act="toast" data-msg="시연에서는 출발지와 도착지가 고정돼 있어요" aria-label="출발지 도착지 바꾸기">${ICON.swap}</button>`}</div>
+    ${S.cond === 'B' ? `<button class="iconbtn" data-act="menu" aria-label="더보기">${ICON.more}</button>` : `<button class="iconbtn" data-act="swap" aria-label="출발지 도착지 바꾸기">${ICON.swap}</button>`}</div>
   <div class="modes"><button data-act="toast" data-msg="시연에서는 대중교통만 준비했어요">${ICON.car}자동차</button><button class="on">${ICON.transit}대중교통</button><button data-act="toast" data-msg="시연에서는 대중교통만 준비했어요">${ICON.walk}도보</button><button data-act="toast" data-msg="시연에서는 대중교통만 준비했어요">${ICON.bike}자전거</button></div>`;
 }
 function timebarHTML() { return nvTimebar(); }
@@ -1366,27 +1416,34 @@ const NV = {
 };
 function apm(m) { const r = Math.floor(m + 1e-6), h = Math.floor(r / 60) % 24, mm = r % 60; return (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + String(mm).padStart(2, '0'); }
 const sm = (s, px) => s.replace(/width="\d+" height="\d+"/, `width="${px}" height="${px}"`);
+function homeRecentHTML() {
+  return UI.seg === 0
+    ? `<button class="nv-recent" data-act="go-list"><span class="pin">${ICON.transit}</span><span><b>홍대입구역 → 경복궁 광화문(정문)</b><small>대중교통 · 최근 경로</small></span></button>`
+    : `<div class="nv-empty">저장한 장소가 아직 없어요</div>`;
+}
 function nvHome() {
+  const chips = ['음식점', '카페', '편의점', '지하철역'].map((c, i) => `<span data-act="ui-chip" data-i="${i}" class="${UI.chip === i ? 'on' : ''}">${c}</span>`).join('');
+  const fab = (i, ic) => `<span data-act="ui-fab" data-i="${i}" class="${UI.fab[i] ? 'on' : ''}">${ic}</span>`;
   return `<div class="map">${mapSVG({ viewBox: '15 -130 380 420', align: 'xMidYMin', showAll: true })}</div>
   <button class="nv-search" data-act="go-list">${ICON.search}<span>장소, 버스, 지하철 검색</span></button>
   <button class="nv-go rbtn" data-act="go-list" aria-label="길찾기">${NV.turn}</button>
-  <div class="nv-chips"><span>음식점</span><span>카페</span><span>편의점</span><span>지하철역</span></div>
-  <div class="nv-fabs"><span>${NV.layers}</span><span>${NV.star}</span><span>${NV.locate}</span></div>
-  <div class="nv-sheet"><div class="handle"></div>
-    <div class="nv-seg"><span class="on">최근 길찾기</span><span>즐겨찾기</span></div>
-    <button class="nv-recent" data-act="go-list"><span class="pin">${ICON.transit}</span><span><b>홍대입구역 → 경복궁 광화문(정문)</b><small>대중교통 · 최근 경로</small></span></button>
-    <div class="nv-tabbar"><span class="on">${sm(ICON.pin, 20)}지도</span><span>${sm(NV.turn, 20)}이동</span><span>${NV.star}저장</span><span>${NV.user}MY</span></div>
+  <div class="nv-chips">${chips}</div>
+  <div class="nv-fabs">${fab(0, NV.layers)}${fab(1, NV.star)}${fab(2, NV.locate)}</div>
+  <div class="nv-sheet${UI.hs === 'min' ? ' min' : ''}"><div class="handle"></div>
+    <div class="nv-sc"><div class="nv-seg"><span data-act="ui-seg" data-i="0" class="${UI.seg === 0 ? 'on' : ''}">최근 길찾기</span><span data-act="ui-seg" data-i="1" class="${UI.seg === 1 ? 'on' : ''}">즐겨찾기</span></div>
+    <div id="homeList">${homeRecentHTML()}</div></div>
+    <div class="nv-tabbar"><span data-act="ui-tab" data-i="0" class="on">${sm(ICON.pin, 20)}지도</span><span data-act="ui-tab" data-i="1">${sm(NV.turn, 20)}이동</span><span data-act="ui-tab" data-i="2">${NV.star}저장</span><span data-act="ui-tab" data-i="3">${NV.user}MY</span></div>
     <div class="nv-note">수업용 프로토타입 · 실제 서비스가 아닙니다</div>
   </div>`;
 }
 function nvHead() {
   const ts = S.screen === 'list' ? trips() : null;
   const best = ts ? Math.min(...Object.values(ts).filter(Boolean).map(s => s.arrive - s.leave)) : null;
-  return `<div class="nv-od"><button class="iconbtn" data-act="toast" data-msg="시연에서는 출발지와 도착지가 고정돼 있어요" aria-label="출발지 도착지 바꾸기">${ICON.swap}</button>
+  return `<div class="nv-od"><button class="iconbtn" data-act="swap" aria-label="출발지 도착지 바꾸기">${ICON.swap}</button>
     <div class="rows"><div class="r"><span class="ring s"></span>홍대입구역</div><div class="r"><span class="ring e"></span>경복궁 광화문(정문)</div></div>
     ${S.cond === 'B' ? `<button class="iconbtn" data-act="menu" aria-label="더보기">${ICON.more}</button>` : ''}<button class="iconbtn" data-act="go-home" aria-label="닫기">${NV.close}</button></div>
   <div class="nv-modes"><button class="on">${ICON.transit}${best != null && isFinite(best) ? `<span class="num">${best}분</span>` : ''}</button><button data-act="toast" data-msg="시연에서는 대중교통만 준비했어요" aria-label="자동차">${ICON.car}</button><button data-act="toast" data-msg="시연에서는 대중교통만 준비했어요" aria-label="도보">${ICON.walk}</button><button data-act="toast" data-msg="시연에서는 대중교통만 준비했어요" aria-label="자전거">${ICON.bike}</button></div>
-  <div class="nv-sub"><span class="on">전체</span><span>버스 1</span><span>지하철 2</span><span>버스+지하철 0</span></div>`;
+  <div class="nv-sub">${['전체', '버스 1', '지하철 2', '버스+지하철 0'].map((t, i) => `<span data-act="ui-sub" data-i="${i}" class="${UI.sub === i ? 'on' : ''}">${t}</span>`).join('')}</div>`;
 }
 function nvTimebar() {
   if (S.cond === 'A') {
@@ -2007,6 +2064,185 @@ function studyHint(arr) {
     ? `<div class="sh ok">맨 위 경로의 <b>권장 출발</b> 시각이 나서야 하는 시각이에요. 왜 그 시각인지 <b>근거</b>도 함께 보여 줘요.</div>`
     : `<div class="sh"><span class="nw">NEW</span> 약속 시각을 정하면 <b>몇 시에 나서야 하는지</b> 알려 줘요. <b>‘도착 시각 지정’</b>을 눌러 보세요.</div>`;
 }
+// ---------- v1.1 인터랙션 레이어: 지도 이동·확대, 시트 드래그, 화면 전환, 당겨서 새로고침 (정보는 늘리지 않음) ----------
+const UI = { chip: -1, fab: [false, false, false], seg: 0, hs: 'open', sub: 0, dmh: 200, mt: {} };
+let _prevScreen = null, _prevSheet = false;
+const _render0 = render;
+render = function () {
+  const scr = S.screen, shOpen = !!S.sheet;
+  _render0();
+  const v = $screen.querySelector('.view');
+  if (v && _prevScreen && _prevScreen !== scr) { const o = { home: 0, list: 1, detail: 2 }; v.classList.add(o[scr] > o[_prevScreen] ? 'vin-f' : 'vin-b'); }
+  if (shOpen && !_prevSheet) { const sh = $screen.querySelector('.sheet'), sc = $screen.querySelector('.scrim'); if (sh) sh.classList.add('sh-in'); if (sc) sc.classList.add('sc-in'); }
+  _prevScreen = scr; _prevSheet = shOpen;
+  ixApply();
+};
+const mapKey = () => S.screen === 'home' ? 'home' : S.screen === 'detail' ? 'd' + S.sel : null;
+const mapEl = () => $screen.querySelector(S.screen === 'home' ? '.map' : '.dmap');
+function applyMT(anim) {
+  const k = mapKey(), el = mapEl(); if (!k || !el) return;
+  const svg = el.querySelector('svg'); if (!svg) return;
+  const t = UI.mt[k] || { x: 0, y: 0, k: 1 };
+  svg.style.transition = anim ? 'transform .32s cubic-bezier(.2,.8,.2,1)' : 'none';
+  svg.style.transform = `translate(${t.x}px,${t.y}px) scale(${t.k})`;
+}
+function ixApply() {
+  applyMT(false);
+  if (S.screen === 'detail') { const d = $screen.querySelector('.dmap'); if (d) d.style.height = UI.dmh + 'px'; }
+  if (S.screen !== 'home' && !$screen.querySelector('.ix-edge')) { const e = document.createElement('div'); e.className = 'ix-edge'; $screen.appendChild(e); }
+}
+function clampMT(t, el) {
+  t.k = Math.max(1, Math.min(3.2, t.k));
+  const W = el.clientWidth, H = el.clientHeight, mx = W * (t.k - 1) / 2 + W * .35, my = H * (t.k - 1) / 2 + H * .35;
+  t.x = Math.max(-mx, Math.min(mx, t.x)); t.y = Math.max(-my, Math.min(my, t.y)); return t;
+}
+function zoomAt(el, key, f, cx, cy) {
+  const t = UI.mt[key] || (UI.mt[key] = { x: 0, y: 0, k: 1 }), r = el.getBoundingClientRect();
+  const px = cx - (r.left + r.width / 2), py = cy - (r.top + r.height / 2), k2 = Math.max(1, Math.min(3.2, t.k * f)), g = k2 / t.k;
+  t.x = px - (px - t.x) * g; t.y = py - (py - t.y) * g; t.k = k2; clampMT(t, el);
+}
+// ----- 포인터 제스처 (마우스·터치 공통) -----
+const PT = new Map(); let G = null;
+const ixHome = () => S.screen === 'home';
+$screen.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const t = e.target;
+  if (t.closest('.ix-edge')) { G = { k: 'edge', x0: e.clientX, view: $screen.querySelector('.view') }; $screen.setPointerCapture(e.pointerId); return; }
+  if (t.closest('.sheet .handle')) { G = { k: 'sh', y0: e.clientY, el: t.closest('.sheet') }; $screen.setPointerCapture(e.pointerId); return; }
+  if (t.closest('.nv-sheet .handle')) { G = { k: 'hs', y0: e.clientY, el: t.closest('.nv-sheet') }; $screen.setPointerCapture(e.pointerId); return; }
+  if (t.closest('.dsheet .handle')) { const dm = $screen.querySelector('.dmap'); G = { k: 'ds', y0: e.clientY, h0: dm.offsetHeight, el: dm }; $screen.setPointerCapture(e.pointerId); return; }
+  const m = t.closest('.map, .dmap');
+  if (m && !t.closest('button')) {
+    PT.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const key = mapKey(); if (!key) return;
+    const tt = UI.mt[key] || (UI.mt[key] = { x: 0, y: 0, k: 1 });
+    G = { k: 'map', el: m, key, x0: tt.x, y0: tt.y, sx: e.clientX, sy: e.clientY, moved: false, d0: 0, k0: tt.k };
+    $screen.setPointerCapture(e.pointerId);
+  }
+});
+$screen.addEventListener('pointermove', e => {
+  if (!G) return;
+  if (G.k === 'map') {
+    if (PT.has(e.pointerId)) PT.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const t = UI.mt[G.key], svg = G.el.querySelector('svg');
+    if (PT.size >= 2) {
+      const [a, b] = [...PT.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (!G.d0) { G.d0 = d; G.k0 = t.k; return; }
+      const f = (G.k0 * d / G.d0) / t.k; zoomAt(G.el, G.key, f, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      G.moved = true;
+    } else {
+      const dx = e.clientX - G.sx, dy = e.clientY - G.sy;
+      if (!G.moved && Math.hypot(dx, dy) < 4) return;
+      G.moved = true; t.x = G.x0 + dx; t.y = G.y0 + dy; clampMT(t, G.el);
+    }
+    if (svg) { svg.style.transition = 'none'; svg.style.transform = `translate(${t.x}px,${t.y}px) scale(${t.k})`; }
+  } else if (G.k === 'hs') {
+    const dy = e.clientY - G.y0; if (Math.abs(dy) > 6) G.moved = true;
+  } else if (G.k === 'sh') {
+    const dy = Math.max(0, e.clientY - G.y0); G.dy = dy; if (dy > 3) G.moved = true; G.el.style.transition = 'none'; G.el.style.transform = `translateY(${dy}px)`;
+  } else if (G.k === 'ds') {
+    const dy = e.clientY - G.y0; if (Math.abs(dy) > 3) G.moved = true;
+    G.el.classList.remove('snap'); G.el.style.height = Math.max(80, Math.min(330, G.h0 + dy)) + 'px';
+  } else if (G.k === 'edge') {
+    const dx = Math.max(0, e.clientX - G.x0); G.dx = dx;
+    if (G.view) { G.view.style.transition = 'none'; G.view.style.transform = `translateX(${dx * .6}px)`; G.view.style.opacity = String(1 - Math.min(.5, dx / 400)); }
+  }
+});
+function endGesture(e) {
+  PT.delete(e.pointerId);
+  if (!G) return; const g = G;
+  if (g.k === 'map') { if (PT.size === 0) G = null; else { g.d0 = 0; } return; }
+  G = null;
+  if (g.k === 'hs') {
+    const dy = e.clientY - g.y0, want = !g.moved ? (UI.hs === 'min' ? 'open' : 'min') : dy > 24 ? 'min' : dy < -24 ? 'open' : UI.hs;
+    UI.hs = want; g.el.classList.toggle('min', want === 'min');
+  } else if (g.k === 'sh') {
+    if ((g.dy || 0) > 90) { g.el.classList.add('sh-out'); g.el.style.transform = ''; setTimeout(() => ACT['close-sheet'](), 190); }
+    else { g.el.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; g.el.style.transform = ''; }
+  } else if (g.k === 'ds') {
+    const h = g.el.offsetHeight, opts = [90, 200, 300], to = g.moved ? opts.reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a) : (UI.dmh === 200 ? 90 : 200);
+    g.el.classList.add('snap'); g.el.style.height = to + 'px'; UI.dmh = to;
+  } else if (g.k === 'edge') {
+    const v = g.view;
+    if ((g.dx || 0) > 80) { if (v) { v.style.transition = 'transform .16s ease-in,opacity .16s'; v.style.transform = 'translateX(120%)'; v.style.opacity = '0'; } setTimeout(() => ACT[S.screen === 'detail' ? 'go-list' : 'go-home'](), 150); }
+    else if (v) { v.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s'; v.style.transform = ''; v.style.opacity = ''; }
+  }
+}
+$screen.addEventListener('pointerup', endGesture);
+$screen.addEventListener('pointercancel', endGesture);
+$screen.addEventListener('wheel', e => {
+  const m = e.target.closest('.map, .dmap'); if (!m) return;
+  e.preventDefault(); const key = mapKey(); if (!key) return;
+  zoomAt(m, key, Math.exp(-e.deltaY * .0016), e.clientX, e.clientY); applyMT(false);
+}, { passive: false });
+$screen.addEventListener('dblclick', e => {
+  const m = e.target.closest('.map, .dmap'); if (!m || e.target.closest('button')) return;
+  const key = mapKey(); if (!key) return; const t = UI.mt[key] || (UI.mt[key] = { x: 0, y: 0, k: 1 });
+  if (t.k > 1.05) { t.x = 0; t.y = 0; t.k = 1; } else zoomAt(m, key, 1.9, e.clientX, e.clientY);
+  applyMT(true);
+});
+// ----- 당겨서 새로고침 (경로 목록) -----
+let _refBusy = false;
+function ixRefresh(btn) {
+  if (_refBusy || S.screen !== 'list') return; _refBusy = true;
+  const v = $screen.querySelector('.view'); if (btn) btn.classList.add('spin'); if (v) v.classList.add('refreshing');
+  setTimeout(() => { _refBusy = false; if (S.screen === 'list') _ref0(); }, 700);
+}
+const _ref0 = ACT.refresh;
+ACT.refresh = (d, b) => ixRefresh(b);
+(function () {
+  let P = null, ind = null;
+  const sc = () => S.screen === 'list' ? $screen.querySelector(STUDY ? '.view.lv' : '.list') : null;
+  function start(y, target) { const el = sc(); if (!el || _refBusy || !el.contains(target) || el.scrollTop > 0 || target.closest('.sheet,.menu,.scrim')) return; P = { y0: y, el, r: 0, on: false }; }
+  function move(y, ev) {
+    if (!P) return; const dy = y - P.y0;
+    if (dy <= 6 || P.el.scrollTop > 0) { if (P.on) reset(true); return; }
+    if (ev.cancelable) ev.preventDefault();
+    P.on = true; P.r = Math.min(dy * .5, 84);
+    P.el.style.transition = 'none'; P.el.style.transform = `translateY(${P.r}px)`;
+    if (!ind) { ind = document.createElement('div'); ind.className = 'ix-ptr'; ind.innerHTML = ICON.refresh; $screen.appendChild(ind); }
+    ind.style.opacity = String(Math.min(1, P.r / 48)); ind.style.top = (50 + P.r * .35) + 'px'; ind.firstChild.style.transform = `rotate(${P.r * 5}deg)`;
+  }
+  function reset(drop) { if (!P) return; P.el.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)'; P.el.style.transform = ''; if (ind) { ind.remove(); ind = null; } if (drop) P = null; }
+  function end() {
+    if (!P) return; const p = P; P = null;
+    if (!p.on) return;
+    if (p.r >= 50) {
+      p.el.style.transition = 'transform .2s ease'; p.el.style.transform = 'translateY(46px)';
+      if (ind) { ind.style.opacity = '1'; ind.style.top = '58px'; ind.classList.add('spin'); ind.firstChild.style.transform = ''; }
+      _refBusy = true; const el = p.el, i = ind; ind = null;
+      setTimeout(() => { _refBusy = false; if (S.screen === 'list') _ref0(); else if (i) i.remove(); if (el) { el.style.transform = ''; } }, 750);
+    } else { P = p; reset(true); }
+  }
+  $screen.addEventListener('touchstart', e => { if (e.touches.length === 1) start(e.touches[0].clientY, e.target); }, { passive: true });
+  $screen.addEventListener('touchmove', e => { if (e.touches.length === 1) move(e.touches[0].clientY, e); }, { passive: false });
+  $screen.addEventListener('touchend', end); $screen.addEventListener('touchcancel', end);
+  $screen.addEventListener('mousedown', e => { if (e.button === 0) start(e.clientY, e.target); });
+  document.addEventListener('mousemove', e => { if (P && (e.buttons & 1)) move(e.clientY, e); });
+  document.addEventListener('mouseup', end);
+})();
+// ----- 더미 인터랙션 (정보는 바뀌지 않음) -----
+Object.assign(ACT, {
+  'ui-chip': (d, b) => { const i = +d.i; UI.chip = UI.chip === i ? -1 : i; document.querySelectorAll('.nv-chips span').forEach((x, j) => x.classList.toggle('on', j === UI.chip)); },
+  'ui-fab': (d, b) => {
+    const i = +d.i;
+    if (i === 2) { UI.mt.home = { x: 0, y: 0, k: 1 }; applyMT(true); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); return; }
+    UI.fab[i] = !UI.fab[i]; b.classList.toggle('on', UI.fab[i]);
+  },
+  'ui-seg': d => {
+    const i = +d.i; if (UI.seg === i) return; UI.seg = i;
+    document.querySelectorAll('.nv-seg span').forEach((x, j) => x.classList.toggle('on', j === i));
+    const h = document.getElementById('homeList'); if (h) h.innerHTML = homeRecentHTML();
+  },
+  'ui-tab': (d, b) => { if (+d.i === 0) return; b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 260); toast('시연에서는 지도 화면만 준비했어요'); },
+  'ui-sub': d => {
+    const i = +d.i; if (UI.sub === i) return; UI.sub = i;
+    document.querySelectorAll('.nv-sub span').forEach((x, j) => x.classList.toggle('on', j === i));
+    const v = $screen.querySelector('.view'); if (v) { v.classList.remove('shimmer'); void v.offsetWidth; v.classList.add('shimmer'); }
+  },
+  'swap': (d, b) => { b.classList.remove('rot'); void b.offsetWidth; b.classList.add('rot'); toast('시연에서는 출발지와 도착지가 고정돼 있어요'); },
+});
+
 // ---------- 시작 ----------
 renderTT();
 if (STUDY) {
