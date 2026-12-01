@@ -106,7 +106,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261202p'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261202q'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -220,17 +220,14 @@ function rIntro() {
     <h1>길찾기 화면 평가</h1>
     <p class="muted">홍익대학교 UX디자인 6조 · 약 12분</p>
     <div class="card">
-      <p>약속 시각에 맞춰 <b>몇 시에 출발해야 할지</b> 정하는 일을, 지도 앱 화면 <b>두 가지</b>로 직접 해 보고 느낌을 답하는 평가예요.</p>
+      <p style="margin:0 0 6px">지도 앱 화면 두 가지로 <b>출발 시각을 정해 보고</b> 평가합니다.</p>
       <ul class="list">
-        <li>앱 설치나 로그인은 필요 없어요. 이 페이지 안에서 처음부터 끝까지 진행돼요.</li>
-        <li>정답이 있는 시험이 아니에요. 평소 하던 대로 해 주세요.</li>
-        <li>화면에 나오는 지하철·버스 정보는 예시 데이터예요.</li>
-        <li>이름·연락처는 받지 않고, 응답은 무작위 ID로만 저장돼요. 연구 목적으로만 쓰입니다.</li>
-        <li>휴대폰으로 하면 가장 자연스러워요. 도중에 닫아도 같은 기기에서 이어서 할 수 있어요.</li>
+        <li>정답은 없습니다. 평소처럼 사용해 주십시오.</li>
+        <li>응답은 익명으로 저장되며 수업 연구에만 사용됩니다.</li>
       </ul>
     </div>
     <button class="btn" id="go">시작하기</button>
-    <p class="small" style="margin-top:12px">참여하면 위 내용에 동의한 것으로 봅니다.</p>`);
+    <p class="small" style="margin-top:12px">시작하면 위 내용에 동의한 것으로 봅니다.</p>`);
   document.getElementById('go').onclick = async () => { send('start', { group: S.group }); go(1); };
 }
 
