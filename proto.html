@@ -528,7 +528,7 @@ html.study body{padding:0!important;margin:0!important;background:var(--app)!imp
 html.study.hintB .toggle2 button[data-act="mode-arrive"]:not(.on){animation:shp 1.4s ease-in-out infinite}
 html.study.hintA .nv-time .t{animation:shp 1.4s ease-in-out infinite;border-radius:8px}
 /* 연구용 안내: 누를 수 있는 곳은 파란 테두리가 깜빡임(글자 안내 없음) */
-html.study .nv-go,html.study .nv-recent,html.study .goalline .linkbtn,html.study .nv-btn[data-act="open"],html.study .dmap .back{animation:shp 1.4s ease-in-out infinite}
+html.study .nv-go,html.study .nv-recent,html.study .sr-row[data-act="go-list"],html.study .goalline .linkbtn,html.study .nv-btn[data-act="open"],html.study .dmap .back{animation:shp 1.4s ease-in-out infinite}
 @keyframes shp{0%,100%{box-shadow:0 0 0 0 rgba(30,100,255,.45)}50%{box-shadow:0 0 0 6px rgba(30,100,255,0)}}
 .sh{margin:8px 12px 0;padding:9px 12px;border-radius:10px;background:#eaf1ff;color:#1f4fb8;font-size:13px;line-height:1.45}
 .sh.ok{background:#eef7f0;color:#1d6b3a}
@@ -546,6 +546,7 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 .map,.dmap{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .map:active,.dmap:active{cursor:grabbing}
 .map>svg,.dmap>svg{will-change:transform;transform-origin:50% 50%}
+.dmap>svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible}
 .handle{position:relative;touch-action:none;cursor:grab}
 .handle::after{content:"";position:absolute;left:-70px;right:-70px;top:-12px;bottom:-12px}
 .nv-sheet{transition:box-shadow .2s}
@@ -642,10 +643,10 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 .nv-wx{position:absolute;left:10px;top:116px;z-index:6;background:var(--app);border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.14);padding:5px 7px;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.1;cursor:pointer}
 .nv-wx b{font-size:13px;margin-top:1px}.nv-wx small{font-size:10px;color:#1f9d55;font-weight:700}
 .nv-logo{position:absolute;left:12px;font:900 italic 11px/1 Arial,sans-serif;letter-spacing:.02em;color:#03c75a;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none;z-index:3}
-.nv-sheet>.nv-logo{top:-22px;left:14px}
+.nv-sheet>.nv-logo{top:-22px;left:auto;right:118px}
 .nv-sheet>.nv-scale{left:auto;right:14px}
 .dmap>.nv-logo{bottom:22px;left:auto;right:12px}
-.nv-sc{overflow-y:auto;overscroll-behavior:contain;max-height:min(340px,46vh);scrollbar-width:none}
+.nv-sc{overflow-y:auto;overscroll-behavior:contain;max-height:min(220px,30vh);scrollbar-width:none}
 .nv-tabbar span{padding:5px 8px}
 .hp{margin-top:14px}
 .hp-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--app-2);border-radius:12px;padding:4px;font-size:13px}
@@ -686,7 +687,7 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 .sr-more{display:block;margin:12px auto 0;border:0;background:none;color:var(--app-ink-2);font-size:13px}
 .sortbar{display:flex;justify-content:space-between;align-items:center}
 .sortbar [data-act]{cursor:pointer}
-.sortbar .upd{font-size:12px;color:var(--app-ink-3)}
+.sortbar .upd{font-size:12px;color:var(--app-ink-3);display:flex;align-items:center;gap:2px}
 .nv-card{position:relative;cursor:pointer}
 .nv-line3{font-size:13px;color:var(--app-ink-2);margin-top:3px}
 .nv-pinr{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:none;color:var(--app-ink-3);display:grid;place-items:center;border-radius:50%}
@@ -1380,7 +1381,7 @@ function listHTML() {
     order = Object.keys(ROUTES).sort((a, b) => ((ts[a]?.arrive ?? 1e9) - (ts[b]?.arrive ?? 1e9)));
     cards = order.map((id, i) => cardTrip(id, ts[id], i === 0)).join('');
   }
-  return headHTML() + timebarHTML() + `<div class="sortbar"><span data-act="ui-sort">최적 경로순, 계단 포함 ⌄</span><span class="upd">${fmt(S.now)} 업데이트</span></div><div class="list">${cards}</div>`;
+  return headHTML() + timebarHTML() + `<div class="sortbar"><span data-act="ui-sort">최적 경로순, 계단 포함 ⌄</span><span class="upd">${fmt(S.now)} 업데이트<button class="iconbtn" data-act="refresh" aria-label="새로고침" style="width:30px;height:30px">${ICON.refresh}</button></span></div><div class="list">${cards}</div>`;
 }
 function pathLine(sim) {
   return `<div class="rc-path">${sim.steps.filter(s => s.leg.t === 'ride').map((s, i) => `${i ? '<span>→</span>' : ''}${lb(s.leg.line)}<span>${s.leg.from} <b class="num">${fmt(s.dep)}</b></span>`).join('')}<span>→ ${sim.steps.filter(s => s.leg.t === 'ride').slice(-1)[0].leg.to}</span></div>`;
@@ -2528,13 +2529,13 @@ const HCHIPS = [['음식점', '#ff6a1f', '●'], ['카페', '#a0693f', '●'], [
 const MAPDECO = (() => {
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   let blk = '', alley = '';
-  for (let x = -120; x < 560; x += 13) for (let y = -220; y < 360; y += 11) {
+  for (let x = -320; x < 760; x += 14) for (let y = -420; y < 560; y += 12) {
     if (rnd() < .3) continue;
     const w = 6 + rnd() * 6, h = 5 + rnd() * 4;
     blk += `M${(x + rnd() * 3).toFixed(1)} ${(y + rnd() * 3).toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h${(-w).toFixed(1)}z`;
   }
-  for (let i = 0; i < 70; i++) {
-    const x = -100 + rnd() * 640, y = -200 + rnd() * 540, horiz = rnd() < .5, len = 30 + rnd() * 80;
+  for (let i = 0; i < 180; i++) {
+    const x = -320 + rnd() * 1080, y = -420 + rnd() * 980, horiz = rnd() < .5, len = 30 + rnd() * 80;
     alley += horiz ? `M${x.toFixed(0)} ${y.toFixed(0)}h${len.toFixed(0)}` : `M${x.toFixed(0)} ${y.toFixed(0)}v${len.toFixed(0)}`;
   }
   const base = `<path d="${blk}" fill="var(--bldg)"/><path d="${alley}" stroke="var(--road)" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
@@ -2613,18 +2614,9 @@ function destHTML() {
 const RF_C = 2 * Math.PI * 15;
 function rfHTML() { return `<button class="nv-rf" data-act="ui-rf" aria-label="새로고침"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" style="stroke-dasharray:${RF_C.toFixed(1)};stroke-dashoffset:${(RF_C * (1 - UI.rf / 15)).toFixed(1)}"/></svg><b class="num">${UI.rf}</b><span class="ar">${ICON.refresh}</span></button>`; }
 function rfSpin(btn) { if (!btn) return; btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin'); }
-setInterval(() => {
-  UI.rf = UI.rf <= 1 ? 15 : UI.rf - 1;
-  const b = $screen.querySelector('.nv-rf'); if (!b) return;
-  const fg = b.querySelector('.fg'), n = b.querySelector('b');
-  if (fg) fg.style.strokeDashoffset = (RF_C * (1 - UI.rf / 15)).toFixed(1);
-  if (n) n.textContent = UI.rf;
-  if (UI.rf === 15) rfSpin(b);
-}, 1000);
 function ixV13() {
   const scr = S.screen;
   $screen.querySelectorAll('.nv-rf').forEach(x => x.remove());
-  if (scr === 'list' || scr === 'detail') { const w = document.createElement('div'); w.innerHTML = rfHTML(); const b = w.firstChild; b.classList.add(scr === 'detail' ? 'ondt' : 'onls'); $screen.appendChild(b); }
   if (scr === 'list') {
     $screen.querySelectorAll('.nv-card').forEach(c => {
       const ob = c.querySelector('[data-act="open"]'); if (!ob) return;
