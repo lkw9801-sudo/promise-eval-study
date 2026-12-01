@@ -657,6 +657,29 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 .ns-btns button{height:52px;border-radius:12px;border:0;font-size:17px;font-weight:700}
 .ns-btns .g{background:#8a8d93;color:#fff}
 .sheet.ns .hint{margin-top:2px}
+
+/* v1.4 상세 시트: 작고 촘촘하게, 위쪽 비침 수정 */
+.dsheet{z-index:5}
+.nv-ds{padding-top:0!important}
+.dsheet>.handle{margin:0;height:22px}
+.dsheet>.handle::before{top:9px}
+.dt-head{padding:0 16px 10px}
+.dt-lab2{font-size:12px}
+.dt-big{font-size:28px}
+.dt-big small{font-size:15px}
+.dt-sub{font-size:15px;margin-top:2px}
+.dt-sub2{font-size:13px}
+.nb{margin:8px 0 2px}
+.nb-b{height:22px;font-size:12px}
+.nb-b i{width:25px;height:25px}
+.nb-l{font-size:11px;padding-top:3px;min-height:15px}
+.dt-basis{padding:9px 16px;font-size:13.5px}
+.dt-conf{margin:10px 14px 4px!important;padding:11px 13px!important}
+.tn-wrap{padding:12px 14px 6px}
+.dt-foot{padding:7px 12px 9px}
+.ft-l b{font-size:18px}
+.ft-l span{font-size:12.5px}
+.ft-o,.ft-p{height:40px;font-size:13px;padding:0 13px}
 /* v1.3 네이버지도 디테일 */
 :root{--bldg:rgba(110,110,120,.055)}
 .nv-search{gap:10px;padding:0 12px 0 14px}
@@ -671,10 +694,10 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 .nv-wx{position:absolute;left:10px;top:116px;z-index:6;background:var(--app);border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.14);padding:5px 7px;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.1;cursor:pointer}
 .nv-wx b{font-size:13px;margin-top:1px}.nv-wx small{font-size:10px;color:#1f9d55;font-weight:700}
 .nv-logo{position:absolute;left:12px;font:900 italic 11px/1 Arial,sans-serif;letter-spacing:.02em;color:#03c75a;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none;z-index:3}
-.nv-sheet>.nv-logo{top:-22px;left:auto;right:118px}
-.nv-sheet>.nv-scale{left:auto;right:14px}
+.nv-sheet>.nv-logo{top:-22px;left:14px}
+.nv-sheet>.nv-scale{left:86px;right:auto}
 .dmap>.nv-logo{bottom:22px;left:auto;right:12px}
-.nv-sc{overflow-y:auto;overscroll-behavior:contain;max-height:min(220px,30vh);scrollbar-width:none}
+.nv-sc{overflow-y:auto;overscroll-behavior:contain;max-height:min(160px,22vh);scrollbar-width:none}
 .nv-tabbar span{padding:5px 8px}
 .hp{margin-top:14px}
 .hp-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--app-2);border-radius:12px;padding:4px;font-size:13px}
@@ -1610,7 +1633,7 @@ function homeRecentHTML() {
 function nvHome() {
   const chips = HCHIPS.map(([c, col, g], i) => `<span data-act="ui-chip" data-i="${i}" class="${UI.chip === i ? 'on' : ''}"><i style="--c:${col}">${g}</i>${c}</span>`).join('');
   const fab = (i, ic) => `<span data-act="ui-fab" data-i="${i}" class="${UI.fab[i] ? 'on' : ''}">${ic}</span>`;
-  return `<div class="map">${mapSVG({ viewBox: '-25 -110 380 420', align: 'xMidYMin', showAll: false, me: true })}</div>
+  return `<div class="map">${mapSVG({ viewBox: '-120 -20 380 420', align: 'xMidYMin', showAll: false, me: true })}</div>
   <button class="nv-search" data-act="ui-search"><span class="nv-n">N</span><span class="ph">네이버지도 검색</span><span class="sc">${HX.scan}</span></button>
   <div class="nv-wx" data-act="ui-wx">${HX.cloud}<b class="num">12°</b><small>좋음</small></div>
   <button class="nv-go rbtn" data-act="go-list" aria-label="길찾기">${NV.turn}</button>
@@ -2254,7 +2277,7 @@ function studyHint(arr) {
     : `<div class="sh"><span class="nw">NEW</span> 도착 시각을 정하면 <b>나갈 시각</b>을 알려 줘요.</div>`;
 }
 // ---------- v1.1 인터랙션 레이어: 지도 이동·확대, 시트 드래그, 화면 전환, 당겨서 새로고침 (정보는 늘리지 않음) ----------
-const UI = { chip: -1, fab: [false, false, false], seg: 0, hs: 'open', sub: 0, dmh: Math.round(Math.max(96, Math.min(200, innerHeight * 0.27))), dmBase: 0, mt: {}, fav: {}, mv: {}, pill: 0 };
+const UI = { chip: -1, fab: [false, false, false], seg: 0, hs: 'open', sub: 0, dmh: Math.round(Math.max(90, Math.min(180, innerHeight * 0.24))), dmBase: 0, mt: {}, fav: {}, mv: {}, pill: 0 };
 UI.dmBase = UI.dmh;
 Object.assign(UI, { search: false, srDel: {}, hpTab: 0, hpTag: 0, hpFav: {}, pinR: {}, stopSave: {}, rtMore: {}, sort: 0, rf: 15 });
 let _skelArm = false, _popping = false;
@@ -2365,11 +2388,11 @@ function endGesture(e) {
     if ((g.dy || 0) > 90) { g.el.classList.add('sh-out'); g.el.style.transform = ''; setTimeout(() => ACT['close-sheet'](), 190); }
     else { g.el.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; g.el.style.transform = ''; }
   } else if (g.k === 'ds') {
-    const stops = [56, UI.dmBase, Math.min(320, Math.round(innerHeight * .5))], near = v => stops.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
+    const stops = [66, UI.dmBase, Math.min(280, Math.round(innerHeight * .42))], near = v => stops.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
     const h = g.el.offsetHeight, hs = g.hist || [], a = hs[Math.max(0, hs.length - 4)], b = hs[hs.length - 1];
     const v = a && b && b.t > a.t && performance.now() - b.t < 90 ? (b.y - a.y) / (b.t - a.t) : 0;   // px/ms, 아래로 끌면 +
     let to;
-    if (!g.moved) to = UI.dmh === UI.dmBase ? 56 : UI.dmBase;
+    if (!g.moved) to = UI.dmh === UI.dmBase ? 66 : UI.dmBase;
     else if (Math.abs(v) > .4) { const i0 = stops.indexOf(near(g.h0)); to = stops[Math.max(0, Math.min(2, i0 + (v > 0 ? 1 : -1)))]; }
     else to = near(h);
     g.el.classList.add('snap'); g.el.style.height = to + 'px'; UI.dmh = to;
@@ -2801,6 +2824,7 @@ function wheelInit() {
   });
 }
 
+if (STUDY) document.documentElement.setAttribute('data-theme', 'light');
 // ---------- 시작 ----------
 renderTT();
 if (STUDY) {
