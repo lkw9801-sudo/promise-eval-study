@@ -1739,7 +1739,7 @@ function nvCardC(p, top) {
   const early = p.target - p.rec.arrive;
   return `<div class="nv-card">
     <div class="nv-cap">권장 출발${top ? ' <span class="tag">추천</span>' : ''} <span data-live="status" data-r="${id}"></span></div>
-    <div class="top"><div class="nv-big">${fmt(p.recL)}</div><div class="nv-dl">늦어도<br><b>${p.dlL == null ? '-' : fmt(p.dlL)}</b></div></div>
+    <div class="top"><div class="nv-big">${fmt(p.recL)}</div></div>
     <div class="nv-line2">${arrTxt(p).txt} 도착 <b class="pct">${pctOf(p) ?? ''}%</b> · 약속 ${arrTxt(p).early} 전</div><div class="nv-line3">${FARE[id]} · 환승 ${p.rec.xfers}회 · 도보 ${p.rec.walk}분</div>
     ${S.evid ? `<div class="nv-why">${shortWhy(p.rec)}</div>` : ''}
     ${nvBar(p.rec)}${nvSteps(p.rec, false)}
@@ -1805,7 +1805,7 @@ function nvDetail() {
   const evid = arrC && S.evid, st = sim.steps;
   const head = arrC
     ? `<div class="dt-lab">권장 출발</div><div class="dt-big"><span class="num">${fmt(p.recL)}</span><small>출발</small></div>
-       <div class="dt-sub"><b>${arrTxt(p).txt}</b> 도착<span class="sep">|</span>약속 ${arrTxt(p).early} 전</div><div class="dt-sub2">늦어도 ${fmt(p.dlL)}에는 출발 · ${FARE[id]}</div>`
+       <div class="dt-sub"><b>${arrTxt(p).txt}</b> 도착<span class="sep">|</span>약속 ${arrTxt(p).early} 전</div><div class="dt-sub2">${FARE[id]}</div>`
     : `<div class="dt-lab2">${dtTag(id)}</div><div class="dt-big"><span class="num">${sim.arrive - sim.leave}</span><small>분</small></div><div class="dt-sub">${apm(sim.leave)} - ${apm(sim.arrive)}<span class="sep">|</span>${FARE[id]}</div>`;
   const rail = (kind, color) => kind === 'dot' ? `<span class="tn-line dot"></span>` : kind === 'none' ? '' : `<span class="tn-line" style="--c:${color}"></span>`;
   const icRide = L => `<span class="tn-ic" style="--c:${L.color}">${sm(ICON.transit, 16)}</span>`;
@@ -1899,7 +1899,7 @@ function checkAlarms() {
   if (S.alarm && S.fired.go !== p.recL && S.now >= p.recL && (p.dlL == null || S.now <= p.dlL)) {
     S.fired.go = p.recL;
     const f = firstRide(p.rec);
-    notify('지금 출발하세요', `${fmt(f.dep)} ${f.leg.from} ${LINES[f.leg.line].name}을 타면 ${fmt(p.rec.arrive)} 도착 · 늦어도 ${fmt(p.dlL)} 출발`);
+    notify('지금 출발하세요', `${fmt(f.dep)} ${f.leg.from} ${LINES[f.leg.line].name}을 타면 ${fmt(p.rec.arrive)} 도착`);
   }
 }
 function applyInc(k, v) {
