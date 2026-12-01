@@ -313,6 +313,7 @@ body{margin:0}
 .nv-time{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:15px;border-bottom:1px solid var(--app-line)}
 .nv-time .t{color:var(--act);font-weight:600;border:0;background:none;padding:0;font-size:15px;display:flex;align-items:center;gap:4px}
 .nv-time .t b{font-weight:800}
+.nv-time.c{padding:10px 2px 0;border-bottom:0}
 .nv-arr{flex:none;padding:10px 14px 12px;border-bottom:1px solid var(--app-line)}
 .nv-card{background:var(--app);border-bottom:8px solid var(--app-2);padding:16px 16px 14px}
 .nv-card .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
@@ -1399,7 +1400,7 @@ function cardC_old(p, top) {
     <div class="rc-sub"><b>${fmt(p.rec.arrive)} 도착</b> · 약속 ${early}분 전 · 환승 ${p.rec.xfers}회 · 도보 ${p.rec.walk}분</div>
     ${barHTML(p.rec)}${pathLine(p.rec)}</button>`;
 }
-function cardTrip(id, sim, top) { return nvTrip(id, sim, top ? '최단' : '', S.cond === 'C' || S.q.type === 'now'); }
+function cardTrip(id, sim, top) { return nvTrip(id, sim, top ? '최단' : '', S.q.type === 'now'); }
 function cardTrip_old(id, sim, top) {
   if (!sim) return offCard(id);
   const f = firstRide(sim);
@@ -1615,7 +1616,7 @@ function nvTimebar() {
   const arr = S.q.type === 'arrive';
   return `<div class="nv-arr"><div class="toggle2" role="group" aria-label="출발 기준">
       <button class="${arr ? '' : 'on'}" data-act="mode-now">지금 출발</button>
-      <button class="${arr ? 'on arr' : ''}" data-act="mode-arrive">도착 시각 지정</button></div>${studyHint(arr)}
+      <button class="${arr ? 'on arr' : ''}" data-act="mode-arrive">도착 시각 지정</button></div>${arr ? '' : `<div class="nv-time c"><button class="t" data-act="open-sheet" data-s="dep">오늘 ${S.q.type === 'depart' ? `<b class="num">${fmt(S.q.time)}</b>` : `<b class="num" data-live="clock"></b>`} 출발 ${NV.chev}</button></div>`}${studyHint(arr)}
     ${arr ? `<div class="goalline" style="margin-top:8px">${ICON.clock}<b class="num">${dayShort()} ${fmt(S.q.time)} 도착</b><span class="k">· ${kindTxt()}</span><button class="linkbtn" data-act="open-sheet" data-s="arr">변경</button></div>` : ''}</div>`;
 }
 function nvBar(sim) {
