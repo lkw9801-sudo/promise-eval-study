@@ -950,19 +950,21 @@ const LINES = {
 
 const ROUTES = {
   R1: { id: 'R1', title: '2호선 → 5호선', via: '충정로 환승', legs: [
+    { t: 'walk', min: 4, from: '모퉁이 카페', to: '홍대입구역', note: '도보 약 280m', geo: ['cafe', 'hongdae'] },
     { t: 'ride', line: 'L2', runs: 'L2_HC', from: '홍대입구', to: '충정로', dir: '내선순환 · 시청 방면', stops: 4, geo: ['hongdae', 'sinchon', 'ewha', 'ahyeon', 'chung'] },
     { t: 'walk', min: 4, xfer: true, from: '충정로 2호선', to: '충정로 5호선 승강장', note: '환승 통로', geo: ['chung'] },
     { t: 'ride', line: 'L5', runs: 'L5_CG', from: '충정로', to: '광화문', dir: '마천·하남검단산 방면', stops: 2, geo: ['chung', 'seodaemun', 'gwangStn'] },
     { t: 'walk', min: 10, from: '광화문역 승강장', to: '경복궁 광화문(정문)', note: '광화문광장 따라 약 600m', geo: ['gwangStn', 'gate'] },
   ]},
   R2: { id: 'R2', title: '2호선 → 3호선', via: '을지로3가 환승', legs: [
+    { t: 'walk', min: 4, from: '모퉁이 카페', to: '홍대입구역', note: '도보 약 280m', geo: ['cafe', 'hongdae'] },
     { t: 'ride', line: 'L2', runs: 'L2_HE', from: '홍대입구', to: '을지로3가', dir: '내선순환 · 시청 방면', stops: 7, geo: ['hongdae', 'sinchon', 'ewha', 'ahyeon', 'chung', 'cityhall', 'euljiro1', 'euljiro3'] },
     { t: 'walk', min: 4, xfer: true, from: '을지로3가 2호선', to: '을지로3가 3호선 승강장', note: '환승 통로', geo: ['euljiro3'] },
     { t: 'ride', line: 'L3', runs: 'L3_EG', from: '을지로3가', to: '경복궁', dir: '대화·구파발 방면', stops: 3, geo: ['euljiro3', 'jongno3', 'anguk', 'gyeongStn'] },
     { t: 'walk', min: 8, from: '경복궁역 승강장', to: '경복궁 광화문(정문)', note: '사직로 따라 약 450m', geo: ['gyeongStn', 'gate'] },
   ]},
   R3: { id: 'R3', title: '간선 273', via: '환승 없음', legs: [
-    { t: 'walk', min: 2, from: '홍대입구역', to: '홍대입구역 버스 정류소', note: '역 출구 앞 정류소', geo: ['hongdae', 'hongdaeBus'] },
+    { t: 'walk', min: 4, from: '모퉁이 카페', to: '홍대입구역 버스 정류소', note: '도보 약 260m', geo: ['cafe', 'hongdaeBus'] },
     { t: 'ride', line: 'B', runs: 'B273', from: '홍대입구역', to: '광화문역', dir: '종로·혜화 방면', stops: 10, geo: ['hongdaeBus', 'donggyo', 'sinchonBus', 'ewhaBus', 'ahyeonBus', 'chungBus', 'seodaemunBus', 'museum', 'gwangBus'] },
     { t: 'walk', min: 9, from: '광화문역 정류소', to: '경복궁 광화문(정문)', note: '약 650m', geo: ['gwangBus', 'gate'] },
   ]},
@@ -1162,7 +1164,7 @@ const P = {
   gate0: [37.5507, 126.9251], hongdae: [37.5572, 126.9245], sinchon: [37.5552, 126.9368], ewha: [37.5567, 126.9463], ahyeon: [37.5574, 126.9559],
   chung: [37.5599, 126.9636], seodaemun: [37.5658, 126.9668], gwangStn: [37.5711, 126.9767], cityhall: [37.5658, 126.9772], euljiro1: [37.5660, 126.9826],
   euljiro3: [37.5664, 126.9910], jongno3: [37.5715, 126.9917], anguk: [37.5765, 126.9855], gyeongStn: [37.5757, 126.9733], gate: [37.5762, 126.9769],
-  hongdaeBus: [37.5566, 126.9236], donggyo: [37.5582, 126.9283], sinchonBus: [37.5546, 126.9370], ewhaBus: [37.5561, 126.9463], ahyeonBus: [37.5568, 126.9559],
+  cafe: [37.5559, 126.9221], hongdaeBus: [37.5566, 126.9236], donggyo: [37.5582, 126.9283], sinchonBus: [37.5546, 126.9370], ewhaBus: [37.5561, 126.9463], ahyeonBus: [37.5568, 126.9559],
   chungBus: [37.5593, 126.9636], seodaemunBus: [37.5652, 126.9666], museum: [37.5700, 126.9700], gwangBus: [37.5704, 126.9762],
 };
 const pj = ([lat, lon]) => [(lon - 126.918) * 5000, (37.582 - lat) * 5000 * 1.262];
@@ -1214,9 +1216,9 @@ function mapSVG(opts) {
   if (routeId) draw(routeId, true);
   s += NETSVG.stations;
   const pin = (n, c, t) => { const [x, y] = pj(P[n]); return `<g transform="translate(${x} ${y})"><path d="M0 0 C-5 -7 -8 -10 -8 -14 A8 8 0 1 1 8 -14 C8 -10 5 -7 0 0Z" fill="${c}"/><circle cy="-14" r="3.2" fill="var(--app)"/><text y="-25" font-size="8.5" font-weight="700" text-anchor="middle" fill="var(--app-ink)" font-family="var(--f-app)" paint-order="stroke" stroke="var(--land)" stroke-width="3">${t}</text></g>`; };
-  if (routeId) s += pin('hongdae', 'var(--act)', '홍대입구역') + pin('gate', 'var(--bad)', '광화문');
+  if (routeId) s += pin('cafe', 'var(--act)', '출발') + pin('gate', 'var(--bad)', '광화문');
   if (routeId && !showAll) s += lineTags(routeId);
-  if (me) { const [mx, my] = pj(P['hongdae']); s += `<g transform="translate(${mx + 15} ${my + 9})"><circle class="me-ring" r="9"/><circle class="me-dot" r="5.5"/></g>`; }
+  if (me) { const [mx, my] = pj(P['cafe']); s += `<g transform="translate(${mx} ${my})"><circle class="me-ring" r="9"/><circle class="me-dot" r="5.5"/></g>`; }
   return s + '</svg>';
 }
 function routeViewBox(rid, w = 375, h = 200) {
@@ -1602,13 +1604,13 @@ function apm(m) { const r = Math.floor(m + 1e-6), h = Math.floor(r / 60) % 24, m
 const sm = (s, px) => s.replace(/width="\d+" height="\d+"/, `width="${px}" height="${px}"`);
 function homeRecentHTML() {
   return UI.seg === 0
-    ? `<button class="nv-recent" data-act="go-list"><span class="pin">${ICON.transit}</span><span><b>홍대입구역 → 경복궁 광화문(정문)</b><small>대중교통 · 최근 경로</small></span></button>`
+    ? `<button class="nv-recent" data-act="go-list"><span class="pin">${ICON.transit}</span><span><b>내 위치 → 경복궁 광화문(정문)</b><small>대중교통 · 최근 경로</small></span></button>`
     : `<div class="nv-empty">저장한 장소가 아직 없어요</div>`;
 }
 function nvHome() {
   const chips = HCHIPS.map(([c, col, g], i) => `<span data-act="ui-chip" data-i="${i}" class="${UI.chip === i ? 'on' : ''}"><i style="--c:${col}">${g}</i>${c}</span>`).join('');
   const fab = (i, ic) => `<span data-act="ui-fab" data-i="${i}" class="${UI.fab[i] ? 'on' : ''}">${ic}</span>`;
-  return `<div class="map">${mapSVG({ viewBox: '15 -130 380 420', align: 'xMidYMin', showAll: false, me: true })}</div>
+  return `<div class="map">${mapSVG({ viewBox: '-25 -110 380 420', align: 'xMidYMin', showAll: false, me: true })}</div>
   <button class="nv-search" data-act="ui-search"><span class="nv-n">N</span><span class="ph">네이버지도 검색</span><span class="sc">${HX.scan}</span></button>
   <div class="nv-wx" data-act="ui-wx">${HX.cloud}<b class="num">12°</b><small>좋음</small></div>
   <button class="nv-go rbtn" data-act="go-list" aria-label="길찾기">${NV.turn}</button>
@@ -1625,7 +1627,7 @@ function nvHead() {
   const ts = S.screen === 'list' ? trips() : null;
   const best = ts ? Math.min(...Object.values(ts).filter(Boolean).map(s => s.arrive - s.leave)) : null;
   return `<div class="nv-od"><button class="iconbtn" data-act="swap" aria-label="출발지 도착지 바꾸기">${ICON.swap}</button>
-    <div class="rows"><div class="r"><span class="ring s"></span>홍대입구역</div><div class="r"><span class="ring e"></span>경복궁 광화문(정문)</div></div>
+    <div class="rows"><div class="r"><span class="ring s"></span>내 위치</div><div class="r"><span class="ring e"></span>경복궁 광화문(정문)</div></div>
     ${S.cond === 'B' ? `<button class="iconbtn" data-act="menu" aria-label="더보기">${ICON.more}</button>` : ''}<button class="iconbtn" data-act="go-home" aria-label="닫기">${NV.close}</button></div>
   <div class="nv-modes"><button class="on">${ICON.transit}${best != null && isFinite(best) ? `<span class="num">${best}분</span>` : ''}</button><button data-act="toast" data-msg="시연에서는 대중교통만 준비했어요" aria-label="자동차">${ICON.car}</button><button data-act="toast" data-msg="시연에서는 대중교통만 준비했어요" aria-label="도보">${ICON.walk}</button><button data-act="toast" data-msg="시연에서는 대중교통만 준비했어요" aria-label="자전거">${ICON.bike}</button></div>
   <div class="nv-sub">${['전체', '버스 1', '지하철 2', '버스+지하철 0'].map((t, i) => `<span data-act="ui-sub" data-i="${i}" class="${UI.sub === i ? 'on' : ''}">${t}</span>`).join('')}</div>`;
@@ -1816,7 +1818,7 @@ function nvDetail() {
   // 출발
   const s0 = st[0];
   nodes.push(tnNode(`<span class="tn-pin s">출발</span>`, fmt(sim.leave), rail(s0.leg.t === 'walk' ? 'dot' : 'line', s0.leg.t === 'ride' ? LINES[s0.leg.line].color : ''),
-    `<div class="tn-h">홍대입구역 <small class="tn-ex">9번 출구</small></div>${s0.leg.t === 'walk' ? `<div class="tn-s">${s0.leg.to}까지 도보 ${s0.leg.min * 70}m · <b>${s0.leg.min}분</b></div>` : `<div class="tn-s">승강장까지 1분</div>`}`));
+    `<div class="tn-h">${s0.leg.t === 'walk' ? '내 위치 <small class="tn-ex">모퉁이 카페</small>' : '홍대입구역'}</div>${s0.leg.t === 'walk' ? `<div class="tn-s">${s0.leg.to}까지 도보 ${s0.leg.min * 70}m · <b>${s0.leg.min}분</b></div>` : `<div class="tn-s">승강장까지 1분</div>`}`));
   st.forEach((s, i) => {
     if (s.leg.t !== 'ride') return;
     const L = LINES[s.leg.line], nx = st[i + 1], h = s.next ? Math.max(1, Math.round(s.next.dep - s.dep)) : null;
@@ -1837,7 +1839,7 @@ function nvDetail() {
   return `<div class="dmap"><button class="iconbtn back" data-act="go-list" aria-label="경로 목록으로">${ICON.back}</button>${mapSVG({ viewBox: routeViewBox(id, 375, 150), routeId: id })}${dtChips()}<span class="nv-logo">NAVER</span></div>
   <div class="dsheet nv-ds"><div class="handle"></div>
     <div class="dt-head">${head}${nvBar(sim)}</div>
-    <div class="dt-basis"><span class="num">${fmt(S.now)}</span> 기준${arrC ? ` <span data-live="status" data-r="${id}"></span>` : ` (출발 대기 ${Math.max(0, Math.round(firstRide(sim).dep - S.now - 1))}분)`}</div>
+    <div class="dt-basis"><span class="num">${fmt(S.now)}</span> 기준${arrC ? ` <span data-live="status" data-r="${id}"></span>` : ` (출발 대기 ${Math.max(0, Math.round((firstRide(sim).wait ?? 1) - 1))}분)`}</div>
     ${evid ? confHTML(p) : ''}
     <div class="tn-wrap">${nodes.join('')}</div>
     ${destHTML()}
@@ -2695,7 +2697,7 @@ function searchHTML() {
     <div class="sr-top"><button class="iconbtn" data-act="ui-search-close" aria-label="닫기">${HX.back}</button><div class="sr-in">장소, 버스, 지하철, 도로 검색</div><span class="sc">${HX.scan}</span></div>
     <div class="sr-sc">
     <div class="sr-h">최근 길찾기</div>
-    <button class="sr-row" data-act="go-list"><span class="ic r">${ICON.transit}</span><span class="tx"><b>홍대입구역 → 경복궁 광화문(정문)</b></span><small>10.31.</small></button>
+    <button class="sr-row" data-act="go-list"><span class="ic r">${ICON.transit}</span><span class="tx"><b>내 위치 → 경복궁 광화문(정문)</b></span><small>10.31.</small></button>
     <div class="sr-h">최근 검색<span data-act="toast" data-msg="시연에서는 준비하지 않았어요">편집</span></div>
     ${SRCH.map((r, i) => UI.srDel[i] ? '' : `<div class="sr-row" data-act="ui-srrow"><span class="ic">${r[0] === '검색어' ? ICON.search : r[0] === '지하철' ? ICON.transit : HX.pinO}</span><span class="tx"><b>${r[1]}</b></span><small>${r[2]}</small><button class="x" data-act="ui-srdel" data-i="${i}" aria-label="삭제">${HX.x}</button></div>`).join('')}
     <button class="sr-more" data-act="toast" data-msg="시연에서는 준비하지 않았어요">최근 검색 더보기 ›</button></div></div>`;
