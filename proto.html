@@ -632,6 +632,31 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 @media (prefers-reduced-motion:reduce){.me-ring,.sk-card i{animation:none}}
 
 .cf-r{display:flex;align-items:baseline;gap:6px;margin-left:auto}.cf-r small{font-size:11px;color:var(--app-ink-3);font-weight:500;white-space:nowrap}
+/* 시각 휠 시트 */
+.sheet.ns{padding:6px 18px 22px}
+.ns-h{position:relative;display:flex;justify-content:center;align-items:center;height:52px;border-bottom:1px solid var(--app-line);margin:0 -18px}
+.ns-h h3{margin:0;font-size:18px;font-weight:800}
+.ns-x{position:absolute;right:14px;top:8px;width:36px;height:36px;border-radius:50%;border:0;background:var(--app-2);color:var(--app-ink);display:grid;place-items:center;padding:0}
+.ns-x svg{width:18px;height:18px}
+.ns-tg{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--app-line)}
+.ns-tg b{display:block;font-size:16px;font-weight:600}
+.ns-tg small{display:block;font-size:12.5px;color:var(--app-ink-2);margin-top:3px;line-height:1.45}
+.tgl{flex:none;width:52px;height:30px;border-radius:15px;border:0;background:var(--act);position:relative;padding:0;cursor:pointer}
+.tgl i{position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.wh{position:relative;display:flex;justify-content:center;align-items:stretch;gap:10px;height:200px;margin:8px 0 14px;-webkit-user-select:none;user-select:none}
+.wh-band{position:absolute;left:0;right:0;top:80px;height:40px;border-radius:12px;background:var(--app-2);pointer-events:none}
+.wh-c{position:relative;height:200px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);touch-action:pan-y}
+.wh-c::-webkit-scrollbar{display:none}
+.wh-c i.pad{display:block;height:40px}
+.wh-c span{display:flex;align-items:center;justify-content:center;height:40px;scroll-snap-align:center;font-size:19px;color:var(--app-ink-3);cursor:pointer;padding:0 6px}
+.wh-c span.on{color:var(--act);font-weight:700;font-size:21px}
+.wh-c.num span{min-width:38px;font-variant-numeric:tabular-nums}
+.wh-c.fix{overflow:hidden}
+.wh-colon{align-self:center;font-size:20px;color:var(--act);position:relative;z-index:1}
+.ns-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ns-btns button{height:52px;border-radius:12px;border:0;font-size:17px;font-weight:700}
+.ns-btns .g{background:#8a8d93;color:#fff}
+.sheet.ns .hint{margin-top:2px}
 /* v1.3 네이버지도 디테일 */
 :root{--bldg:rgba(120,105,85,.09)}
 .nv-search{gap:10px;padding:0 12px 0 14px}
@@ -1224,7 +1249,7 @@ const S = {
 const isLive = () => S.dataMode === 'live';
 const WD = '일월화수목금토';
 function dateInfo() { if (!isLive()) return { mo: 10, d: 31, wd: 6 }; return kst(); }
-const dayShort = () => WD[dateInfo().wd];
+const dayShort = () => STUDY ? '오늘' : WD[dateInfo().wd];
 const dateLong = () => { const i = dateInfo(); return `${i.mo}월 ${i.d}일 (${WD[i.wd]})`; };
 const dateLock = () => { const i = dateInfo(); return `${i.mo}월 ${i.d}일 ${WD[i.wd]}요일`; };
 const dateDot = () => { const i = dateInfo(); return `${i.mo}.${i.d} ${WD[i.wd]}`; };
@@ -1540,16 +1565,16 @@ function stepper() {
 }
 function sheetHTML() {
   const d = S.draft;
-  if (S.sheet === 'dep') return `<div class="sheet"><div class="handle"></div><h3>출발 시간 설정</h3>
-    <div class="tp"><span class="day">${dateLong()} 출발</span><span class="val num">${fmt(d.time)}</span>${stepper()}</div>
-    <div class="row" style="margin:-4px 0 14px;justify-content:center"><button class="b" data-act="dep-now">지금 출발로 되돌리기</button></div>
-    <button class="ok" data-act="sheet-ok">이 시간에 출발</button></div>`;
+  if (S.sheet === 'dep') return `<div class="sheet ns"><div class="ns-h"><h3>출발 시각 설정</h3><button class="ns-x" data-act="close-sheet" aria-label="닫기">${NV.close}</button></div>
+    <div class="ns-tg"><div><b>출발 시각 설정</b><small>출발 시각을 기준으로 대기 시간과 운행 정보를 고려한 경로로 안내합니다.</small></div><button class="tgl on" data-act="dep-now" aria-label="지금 출발로"><i></i></button></div>
+    ${wheelHTML(d.time)}
+    <div class="ns-btns"><button class="g" data-act="dep-now">지금 출발</button><button class="ok" data-act="sheet-ok">확인</button></div></div>`;
   if (S.sheet === 'b') return `<div class="sheet"><div class="handle"></div><h3>출발 또는 도착 시간 설정</h3>
     <div class="seg2"><button class="${d.type === 'depart' ? 'on' : ''}" data-act="b-type" data-v="depart">출발 시간</button><button class="${d.type === 'arrive' ? 'on' : ''}" data-act="b-type" data-v="arrive">도착 시간</button><button disabled>막차</button></div>
     <div class="tp"><span class="day">${dateLong()} ${d.type === 'arrive' ? '도착' : '출발'}</span><span class="val num">${fmt(d.time)}</span>${stepper()}</div>
     <button class="ok" data-act="sheet-ok">완료</button></div>`;
-  return `<div class="sheet"><div class="handle"></div><h3>언제까지 도착해야 하나요?</h3>
-    <div class="tp"><span class="day">${dateLong()} 도착</span><span class="val num">${fmt(d.time)}</span>${stepper()}</div>
+  return `<div class="sheet ns"><div class="ns-h"><h3>도착 시각 설정</h3><button class="ns-x" data-act="close-sheet" aria-label="닫기">${NV.close}</button></div>
+    ${wheelHTML(d.time)}
     ${STUDY ? `<p class="hint" style="font-weight:700;color:${S.kindMiss ? '#d93025' : '#222'};font-size:14px;margin-top:14px">몇 분 일찍 도착하고 싶나요?${S.kindMiss ? ' <span style="font-weight:500">— 하나를 골라 주세요</span>' : ''}</p>
     <div class="kinds">${Object.entries(KINDS).map(([key, k]) => `<button class="${d.kind === key ? 'on' : ''}" data-act="kind" data-k="${key}"><b>${k.min}분</b></button>`).join('')}</div>` : `<p class="hint">어떤 일정인가요? 일정에 맞춰 일찍 도착하도록 계산해요.</p>
     <div class="kinds">${Object.entries(KINDS).map(([key, k]) => `<button class="${d.kind === key ? 'on' : ''}" data-act="kind" data-k="${key}"><b>${k.label}</b><small>${k.min}분 일찍 도착</small></button>`).join('')}</div>`}
@@ -2245,6 +2270,7 @@ render = function () {
   ixApply();
   if (scr !== 'home') UI.search = false;
   ixV13();
+  if (S.sheet === 'dep' || S.sheet === 'arr') wheelInit();
   if (_skelArm && !S.sheet && scr === 'list') showSkeleton();
 };
 const mapKey = () => S.screen === 'home' ? 'home' : S.screen === 'detail' ? 'd' + S.sel : null;
@@ -2644,6 +2670,55 @@ Object.assign(ACT, {
   'ui-route': d => { ACT.open(d); const ds = $screen.querySelector('.dsheet'); if (ds) ds.scrollTop = 0; },
   'ui-rf': (d, b) => { UI.rf = 15; rfSpin(b); const f = b.querySelector('.fg'); if (f) f.style.strokeDashoffset = 0; if (S.screen === 'list') ixRefresh(null); else { const v = $screen.querySelector('.dsheet'); if (v) { v.classList.remove('refreshing'); void v.offsetWidth; v.classList.add('refreshing'); } } },
 });
+
+
+// ---------- 시각 휠(네이버지도식 스크롤 선택) ----------
+const WH_H = 40;
+function whHours() { const [lo, hi] = timeBounds(); const out = []; for (let h = Math.floor(lo / 60); h <= Math.floor(hi / 60); h++) out.push(h); return out; }
+const h12 = h => ((h % 12) || 12);
+function wheelHTML(t) {
+  const hs = whHours(), h = Math.floor(t / 60), m = Math.round(t % 60);
+  const col = (k, items, sel, cls = '') => `<div class="wh-c ${cls}" data-k="${k}">${'<i class="pad"></i>'.repeat(2)}${items.map((x, i) => `<span class="${i === sel ? 'on' : ''}" data-i="${i}">${x}</span>`).join('')}${'<i class="pad"></i>'.repeat(2)}</div>`;
+  return `<div class="wh"><div class="wh-band"></div>
+    ${col('d', ['오늘'], 0, 'fix')}${col('a', [h >= 12 ? '오후' : '오전'], 0, 'fix')}
+    ${col('h', hs.map(x => h12(x)), Math.max(0, hs.indexOf(h)), 'num')}<b class="wh-colon">:</b>${col('m', Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')), m, 'num')}</div>`;
+}
+let _whLock = false;
+function whRead(wh) {
+  const hs = whHours(), idx = k => { const c = wh.querySelector(`.wh-c[data-k="${k}"]`); return Math.round(c.scrollTop / WH_H); };
+  const hi = Math.max(0, Math.min(hs.length - 1, idx('h'))), mi = Math.max(0, Math.min(59, idx('m')));
+  const [lo, hiB] = timeBounds();
+  return { raw: hs[hi] * 60 + mi, t: Math.max(lo, Math.min(hiB, hs[hi] * 60 + mi)), hi, mi };
+}
+function whMark(wh, t) {
+  const hs = whHours(), h = Math.floor(t / 60), m = Math.round(t % 60);
+  const set = (k, i) => wh.querySelectorAll(`.wh-c[data-k="${k}"] span`).forEach((x, j) => x.classList.toggle('on', j === i));
+  set('h', hs.indexOf(h)); set('m', m);
+  const a = wh.querySelector('.wh-c[data-k="a"] span'); if (a) a.textContent = h >= 12 ? '오후' : '오전';
+}
+function whScrollTo(wh, t, smooth) {
+  const hs = whHours(), h = Math.floor(t / 60), m = Math.round(t % 60);
+  _whLock = true;
+  [['h', hs.indexOf(h)], ['m', m]].forEach(([k, i]) => { const c = wh.querySelector(`.wh-c[data-k="${k}"]`); if (c) c.scrollTo({ top: i * WH_H, behavior: smooth ? 'smooth' : 'auto' }); });
+  setTimeout(() => { _whLock = false; }, smooth ? 350 : 30);
+  whMark(wh, t);
+}
+function wheelInit() {
+  const wh = $screen.querySelector('.wh'); if (!wh || !S.draft) return;
+  whScrollTo(wh, S.draft.time, false);
+  wh.querySelectorAll('.wh-c:not(.fix)').forEach(c => {
+    let tm = null;
+    c.addEventListener('scroll', () => {
+      if (_whLock) return;
+      const r = whRead(wh); S.draft.time = r.t; whMark(wh, r.t);
+      clearTimeout(tm); tm = setTimeout(() => { const r2 = whRead(wh); if (r2.raw !== r2.t) whScrollTo(wh, r2.t, true); }, 160);
+    }, { passive: true });
+    c.addEventListener('click', e => {   // PC: 숫자를 눌러도 고를 수 있게
+      const sp = e.target.closest('span[data-i]'); if (!sp) return;
+      c.scrollTo({ top: +sp.dataset.i * WH_H, behavior: 'smooth' });
+    });
+  });
+}
 
 // ---------- 시작 ----------
 renderTT();
