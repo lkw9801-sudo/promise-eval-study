@@ -796,6 +796,35 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 .dst-row{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--app-3);border-radius:10px;background:var(--app);padding:12px;margin-top:12px;font:500 13px var(--f-app);color:var(--app-ink);text-align:left}
 .dst-row span{flex:1}
 .dst-row.sub{border:0;padding:12px 2px;margin-top:2px;color:var(--app-ink-2)}
+/* v1.5 상세: 글자 더 작게·덜 진하게 */
+.dt-big{font-size:24px;font-weight:800}
+.dt-big small{font-size:14px;font-weight:600}
+.dt-lab{font-size:13px;font-weight:700}
+.dt-sub{font-size:14px}
+.dt-sub b{font-weight:600}
+.nb-b{font-weight:600}
+.nb-l{font-weight:700}
+.dt-basis{font-size:13px}
+.cf-l{font-size:14px;font-weight:700}
+.cf-v{font-size:22px;font-weight:800}
+.tn-h{font-size:14.5px;font-weight:600}
+.tn-s{font-size:12.5px;margin-top:4px}
+.tn-time{font-size:11px}
+.tn-ic{width:28px;height:28px;border-width:2.5px}
+.tn-line{width:7px}
+.tn-pin{font-size:10.5px;font-weight:700;padding:4px 7px}
+.tn-pills span{font-size:12px;padding:3px 9px}
+.tn-rt>div{font-size:13px;padding:6px 0}
+.tn-rt>div.tk{padding:6px 14px}
+.tn-rt b{font-size:14px;font-weight:600}
+.tn-rt .m{font-weight:500}
+.tn-mv{font-size:13px;padding-top:10px;margin-top:10px}
+.tn-mv b{font-weight:600}
+.tn-body{padding-bottom:18px}
+.xf-h{font-size:13px}
+.dst-h b{font-size:14.5px;font-weight:700}
+.ft-l b{font-size:17px;font-weight:800}
+.ft-l span{font-weight:500}
 </style>
 <header class="top">
   <div>
@@ -2312,6 +2341,13 @@ function applyMT(anim) {
 function scaleLabel(k) { const sc = $screen.querySelector('.nv-scale span'); if (sc) sc.textContent = k < 1.4 ? '200m' : k < 2.2 ? '100m' : k < 3 ? '50m' : '30m'; }
 function ixApply() {
   applyMT(false);
+  const _ds = $screen.querySelector('.dsheet');
+  if (_ds && !_ds._shrink) { _ds._shrink = 1; let y0 = null;
+    const shrink = () => { if (UI.dmh > UI.dmBase) { const dm = $screen.querySelector('.dmap'); if (dm) { dm.classList.add('snap'); dm.style.height = UI.dmBase + 'px'; UI.dmh = UI.dmBase; } } };
+    _ds.addEventListener('scroll', () => { if (_ds.scrollTop > 2) shrink(); }, { passive: true });
+    _ds.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+    _ds.addEventListener('touchmove', e => { if (y0 != null && y0 - e.touches[0].clientY > 12) { shrink(); y0 = null; } }, { passive: true });
+    _ds.addEventListener('wheel', e => { if (e.deltaY > 4) shrink(); }, { passive: true }); }
   if (S.screen === 'detail') ixDetailExtras();
   if (S.screen === 'detail') { const d = $screen.querySelector('.dmap'); if (d) d.style.height = UI.dmh + 'px'; }
   if (S.screen !== 'home' && !$screen.querySelector('.ix-edge')) { const e = document.createElement('div'); e.className = 'ix-edge'; $screen.appendChild(e); }
