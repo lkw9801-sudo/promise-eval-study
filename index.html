@@ -140,7 +140,8 @@ const LS = 'ps_state_v1';
 let S = null;
 try { S = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { S = null; }
 if (qs.get('reset') === '1' || (DRY && S && S.steps && S.i >= S.steps.length - 1)) { S = null; }
-if (S && !!S.dry !== DRY) { S = null; }   // 체험용(dry)과 실제 기록의 진행 상태를 서로 이어받지 않도록 분리
+if (S && !!S.dry !== DRY) { S = null; }
+if (S && [1, 2].includes(+qs.get('g')) && S.group !== +qs.get('g')) { S = null; }   // 링크의 조(g)가 저장된 진행과 다르면 새로 시작   // 체험용(dry)과 실제 기록의 진행 상태를 서로 이어받지 않도록 분리
 
 function newPid() {
   const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = TEST ? 'T' : 'P';
