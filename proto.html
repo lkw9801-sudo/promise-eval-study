@@ -528,7 +528,7 @@ html.study body{padding:0!important;margin:0!important;background:var(--app)!imp
 html.study.hintB .toggle2 button[data-act="mode-arrive"]:not(.on){animation:shp 1.4s ease-in-out infinite}
 html.study.hintA .nv-time .t{animation:shp 1.4s ease-in-out infinite;border-radius:8px}
 /* 연구용 안내: 누를 수 있는 곳은 파란 테두리가 깜빡임(글자 안내 없음) */
-html.study .nv-search,html.study .nv-go,html.study .nv-recent,html.study .goalline .linkbtn,html.study .nv-btn[data-act="open"],html.study .dmap .back{animation:shp 1.4s ease-in-out infinite}
+html.study .nv-go,html.study .nv-recent,html.study .goalline .linkbtn,html.study .nv-btn[data-act="open"],html.study .dmap .back{animation:shp 1.4s ease-in-out infinite}
 @keyframes shp{0%,100%{box-shadow:0 0 0 0 rgba(30,100,255,.45)}50%{box-shadow:0 0 0 6px rgba(30,100,255,0)}}
 .sh{margin:8px 12px 0;padding:9px 12px;border-radius:10px;background:#eaf1ff;color:#1f4fb8;font-size:13px;line-height:1.45}
 .sh.ok{background:#eef7f0;color:#1d6b3a}
@@ -606,7 +606,7 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 .sk-card i.b{width:78%;height:14px;margin-bottom:12px}
 .sk-card i.c{width:100%;height:46px}
 @keyframes skshim{0%{background-position:100% 50%}100%{background-position:0 50%}}
-.ix-tools{position:absolute;top:8px;right:10px;z-index:3;display:flex;gap:8px}
+.ix-tools{position:absolute;top:56px;right:10px;z-index:3;display:flex;flex-direction:column;gap:8px}
 .ix-tools .iconbtn{background:var(--app);box-shadow:var(--shadow);border-radius:50%}
 .ix-tools .iconbtn.on{color:#f5a300}
 .ix-tools .iconbtn.on svg{fill:currentColor}
@@ -627,6 +627,122 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 .dsheet>.handle::before{content:"";position:absolute;left:50%;top:11px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--app-3)}
 .dsheet>.handle::after{left:0;right:0;top:-4px;bottom:-4px}
 @media (prefers-reduced-motion:reduce){.me-ring,.sk-card i{animation:none}}
+
+/* v1.3 네이버지도 디테일 */
+:root{--bldg:rgba(120,105,85,.09)}
+.nv-search{gap:10px;padding:0 12px 0 14px}
+.nv-search .nv-n{width:26px;height:26px;border-radius:50%;background:#03c75a;color:#fff;font:900 15px/26px var(--f-app);text-align:center;flex:none}
+.nv-search .ph{flex:1;color:var(--app-ink-3)}
+.nv-search .sc{color:var(--app-ink-2);display:grid}
+.nv-chips{overflow-x:auto;scrollbar-width:none;padding-right:10px}
+.nv-chips::-webkit-scrollbar{display:none}
+.nv-chips span{display:flex;align-items:center;gap:5px;padding:7px 12px;font-size:13px;font-weight:600}
+.nv-chips span i{font-style:normal;width:16px;height:16px;border-radius:50%;background:var(--c);color:#fff;font-size:9px;font-weight:900;display:grid;place-items:center;line-height:1}
+.nv-chips span.on i{background:#fff;color:var(--c)}
+.nv-wx{position:absolute;left:10px;top:116px;z-index:6;background:var(--app);border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.14);padding:5px 7px;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.1;cursor:pointer}
+.nv-wx b{font-size:13px;margin-top:1px}.nv-wx small{font-size:10px;color:#1f9d55;font-weight:700}
+.nv-logo{position:absolute;left:12px;font:900 italic 11px/1 Arial,sans-serif;letter-spacing:.02em;color:#03c75a;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none;z-index:3}
+.nv-sheet>.nv-logo{top:-22px;left:14px}
+.nv-sheet>.nv-scale{left:auto;right:14px}
+.dmap>.nv-logo{bottom:22px;left:auto;right:12px}
+.nv-sc{overflow-y:auto;overscroll-behavior:contain;max-height:min(340px,46vh);scrollbar-width:none}
+.nv-tabbar span{padding:5px 8px}
+.hp{margin-top:14px}
+.hp-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--app-2);border-radius:12px;padding:4px;font-size:13px}
+.hp-tabs span{display:flex;align-items:center;justify-content:center;gap:3px;padding:8px 0;border-radius:9px;color:var(--app-ink-2);cursor:pointer}
+.hp-tabs span.on{background:var(--app);color:var(--act);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.hp-tabs svg{width:14px;height:14px}
+.hp-h{display:flex;align-items:baseline;justify-content:space-between;margin:14px 2px 8px}
+.hp-h b{font-size:16px}.hp-h small{font-size:11px;color:var(--app-ink-3)}
+.hp-tags{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.hp-tags span{flex:none;border:1px solid var(--app-3);border-radius:16px;padding:6px 11px;font-size:13px;color:var(--app-ink-2);cursor:pointer}
+.hp-tags span.on{border-color:var(--act);background:var(--act-soft);color:var(--act);font-weight:700}
+.hp-cards{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.hp-c{flex:none;width:136px;cursor:pointer}
+.hp-img{height:92px;border-radius:10px;background:linear-gradient(135deg,var(--a),var(--b));position:relative;overflow:hidden}
+.hp-img i{position:absolute;border-radius:50%;background:rgba(255,255,255,.35)}
+.hp-img i:first-child{width:56px;height:56px;left:18px;top:20px;box-shadow:0 0 0 6px rgba(255,255,255,.18)}
+.hp-img i:last-child{width:28px;height:28px;right:14px;top:12px;background:rgba(0,0,0,.12)}
+.hp-t{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:14px;font-weight:700;white-space:nowrap}
+.hp-t b{color:var(--act)}
+.hp-star{margin-left:auto;border:0;background:none;padding:0;color:var(--app-ink-3);display:grid}
+.hp-star svg{width:16px;height:16px}.hp-star.on{color:#f5a300}.hp-star.on svg{fill:currentColor}
+.hp-s{font-size:12px;color:var(--app-ink-2);margin-top:2px}
+.nv-srch{position:absolute;inset:0;z-index:20;background:var(--app);display:flex;flex-direction:column;animation:ixfade .2s ease}
+.sr-top{display:flex;align-items:center;gap:6px;padding:6px 10px 10px;border-bottom:1px solid var(--app-line)}
+.sr-in{flex:1;height:44px;border-radius:22px;background:var(--app-2);display:flex;align-items:center;padding:0 16px;color:var(--app-ink-3);font-size:15px}
+.sr-top .sc{color:var(--app-ink-2);display:grid;padding:0 4px}
+.sr-sc{flex:1;overflow-y:auto;padding:4px 16px 20px}
+.sr-h{display:flex;justify-content:space-between;font-size:13px;color:var(--app-ink-2);font-weight:700;margin:16px 0 4px}
+.sr-h span{font-weight:500;cursor:pointer}
+.sr-row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 0;border-bottom:1px solid var(--app-line);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.sr-row .ic{width:30px;height:30px;border-radius:50%;background:var(--app-2);display:grid;place-items:center;color:var(--app-ink-2);flex:none}
+.sr-row .ic.r{background:var(--act-soft);color:var(--act)}
+.sr-row .ic svg{width:16px;height:16px}
+.sr-row .tx{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-row .tx b{font-weight:600}
+.sr-row small{font-size:12px;color:var(--app-ink-3)}
+.sr-row .x{border:0;background:none;color:var(--app-ink-3);padding:4px;display:grid}
+.sr-more{display:block;margin:12px auto 0;border:0;background:none;color:var(--app-ink-2);font-size:13px}
+.sortbar{display:flex;justify-content:space-between;align-items:center}
+.sortbar [data-act]{cursor:pointer}
+.sortbar .upd{font-size:12px;color:var(--app-ink-3)}
+.nv-card{position:relative;cursor:pointer}
+.nv-line3{font-size:13px;color:var(--app-ink-2);margin-top:3px}
+.nv-pinr{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;background:none;color:var(--app-ink-3);display:grid;place-items:center;border-radius:50%}
+.nv-pinr.on{color:var(--act)}.nv-pinr.on svg{fill:currentColor}
+.nv-card .top .tag{margin-right:30px}
+.nv-cap{padding-right:34px}
+.sk-wrap{height:240px;display:grid;place-items:center}
+.nv-dots{display:flex;gap:6px}
+.nv-dots i{width:9px;height:9px;border-radius:50%;background:#03c75a;animation:nvdot .9s ease-in-out infinite}
+.nv-dots i:nth-child(2){animation-delay:.15s;background:#1f6bff}.nv-dots i:nth-child(3){animation-delay:.3s}
+@keyframes nvdot{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-6px);opacity:1}}
+.nv-rf{position:absolute;right:14px;z-index:25;width:46px;height:46px;border-radius:50%;border:0;background:#2b2f36;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);display:grid;place-items:center;padding:0;cursor:pointer}
+.nv-rf.onls{bottom:22px}.nv-rf.ondt{bottom:96px}
+.nv-rf svg{position:absolute;left:5px;top:5px;width:36px;height:36px;transform:rotate(-90deg)}
+.nv-rf .bg{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2.4}
+.nv-rf .fg{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.nv-rf b{font-size:13px;font-weight:800;position:relative}
+.nv-rf .ar{display:none}
+.nv-rf.spin b{display:none}.nv-rf.spin .ar{display:grid;position:relative;animation:rfspin .6s ease}
+.nv-rf.spin .ar svg{width:18px;height:18px}
+@keyframes rfspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.dsheet.refreshing .tn-rt{animation:ixfade .45s ease}
+.dt-rchips{position:absolute;top:8px;left:60px;right:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;z-index:3;padding:2px 10px 4px 0}
+.dt-rchips::-webkit-scrollbar{display:none}
+.dt-rchips button{flex:none;height:34px;border-radius:17px;border:0;background:var(--app);box-shadow:0 1px 4px rgba(0,0,0,.18);padding:0 12px;font:600 13px var(--f-app);color:var(--app-ink);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.dt-rchips button b{color:var(--act);margin-right:2px}
+.dt-rchips button i{width:1px;height:11px;background:var(--app-3);margin:0 4px}
+.dt-rchips button.on{background:var(--act);color:#fff}.dt-rchips button.on b{color:#fff}.dt-rchips button.on i{background:rgba(255,255,255,.5)}
+.dt-lab2{font-size:13px;font-weight:700;color:var(--act);min-height:2px}
+.dt-sub .sep{color:var(--app-3);margin:0 6px}
+.tn-ex{font-size:11px;font-weight:600;color:var(--app-ink-2);border:1px solid var(--app-3);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:2px}
+.tn-h{position:relative;padding-right:30px}
+.tn-save{position:absolute;right:0;top:-2px;border:0;background:none;color:var(--app-ink-3);padding:2px;display:grid}
+.tn-save.on{color:var(--act)}.tn-save.on svg{fill:var(--act-soft)}
+.tn-meta{font-size:12px;color:var(--app-ink-3);margin-top:2px}
+.tn-more{display:block;border:0;background:none;color:var(--app-ink-2);font-size:12px;padding:6px 0 2px;margin-left:auto;cursor:pointer}
+.dst{margin:10px 18px 0;padding-top:14px;border-top:1px solid var(--app-line)}
+.dst-h{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.dst-ic{width:34px;height:34px;border-radius:50%;background:#fdecec;color:#e5484d;display:grid;place-items:center;flex:none}
+.dst-h b{display:block;font-size:16px}.dst-h small{display:block;font-size:13px;color:var(--app-ink-2);margin-top:2px}
+.dst-h .ch{margin-left:auto;color:var(--app-ink-3);font-size:20px}
+.dst-btns{display:flex;gap:8px;margin:10px 0 0 46px}
+.dst-btns span{display:flex;align-items:center;gap:4px;border:1px solid var(--app-3);border-radius:16px;padding:6px 11px;font-size:13px;color:#1f9d55;cursor:pointer}
+.dst-btns span:last-child{color:var(--app-ink-2)}
+.dst-rv{position:relative;height:120px;border-radius:10px;overflow:hidden;margin-top:12px;cursor:pointer;background:#9cc3e6}
+.rv-sky{position:absolute;left:0;right:0;top:0;bottom:40%;background:linear-gradient(#8ab8e3,#cfe3f3)}
+.rv-gate{position:absolute;left:28%;right:28%;bottom:36%;height:38px;background:#8a4b3a;border-radius:2px}
+.rv-gate::before{content:"";position:absolute;left:-14%;right:-14%;top:-16px;height:18px;background:#3b4a45;clip-path:polygon(8% 100%,0 40%,20% 0,80% 0,100% 40%,92% 100%)}
+.rv-gate i{position:absolute;bottom:0;width:14%;height:62%;background:#2b211d;border-radius:8px 8px 0 0}
+.rv-gate i:nth-child(1){left:12%}.rv-gate i:nth-child(2){left:43%;height:72%}.rv-gate i:nth-child(3){right:12%}
+.rv-road{position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(#b9b3a8,#8f8a82)}
+.rv-cap{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 7px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:12px;text-align:center}
+.rv-ic{position:absolute;right:8px;bottom:6px;color:#fff;display:grid}
+.dst-row{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--app-3);border-radius:10px;background:var(--app);padding:12px;margin-top:12px;font:500 13px var(--f-app);color:var(--app-ink);text-align:left}
+.dst-row span{flex:1}
+.dst-row.sub{border:0;padding:12px 2px;margin-top:2px;color:var(--app-ink-2)}
 </style>
 <header class="top">
   <div>
@@ -1049,10 +1165,12 @@ function mapSVG(opts) {
   const { viewBox, routeId, align = 'xMidYMid', showAll = false, me = false } = opts;
   let s = `<svg viewBox="${viewBox}" preserveAspectRatio="${align} meet" role="img" aria-label="경로 개략도">`;
   s += `<rect x="-600" y="-900" width="1600" height="2200" fill="var(--land)"/>`;
+  s += MAPDECO.base;
   AREAS.forEach(a => { s += `<path d="${ptsD(a.pts)}" fill="${a.c}"/>`; });
   ROADS.forEach(r => { s += `<path d="${roadD(r)}" fill="none" stroke="var(--road-edge)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`; });
   ROADS.forEach(r => { s += `<path d="${roadD(r)}" fill="none" stroke="var(--road)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`; });
   AREAS.forEach(a => { const [x, y] = pj(a.at); s += `<text x="${x}" y="${y}" font-size="8" text-anchor="middle" fill="var(--label)" font-family="var(--f-app)">${a.name}</text>`; });
+  s += MAPDECO.poi;
   const draw = (rid, strong) => {
     const r = ROUTES[rid];
     r.legs.forEach(l => {
@@ -1069,6 +1187,7 @@ function mapSVG(opts) {
   pts.forEach(n => { const [x, y] = pj(P[n]); s += `<circle cx="${x}" cy="${y}" r="2.6" fill="var(--app)" stroke="var(--app-ink-2)" stroke-width="1.2"/>`; if (LABELS[n]) s += `<text x="${x + 4}" y="${y - 4}" font-size="7.5" fill="var(--app-ink-2)" font-family="var(--f-app)">${LABELS[n]}</text>`; });
   const pin = (n, c, t) => { const [x, y] = pj(P[n]); return `<g transform="translate(${x} ${y})"><path d="M0 0 C-5 -7 -8 -10 -8 -14 A8 8 0 1 1 8 -14 C8 -10 5 -7 0 0Z" fill="${c}"/><circle cy="-14" r="3.2" fill="var(--app)"/><text y="-25" font-size="8.5" font-weight="700" text-anchor="middle" fill="var(--app-ink)" font-family="var(--f-app)" paint-order="stroke" stroke="var(--land)" stroke-width="3">${t}</text></g>`; };
   s += pin('hongdae', 'var(--act)', '홍대입구역') + pin('gate', 'var(--bad)', '광화문');
+  if (routeId && !showAll) s += lineTags(routeId);
   if (me) { const [mx, my] = pj(P['hongdae']); s += `<g transform="translate(${mx + 15} ${my + 9})"><circle class="me-ring" r="9"/><circle class="me-dot" r="5.5"/></g>`; }
   return s + '</svg>';
 }
@@ -1261,7 +1380,7 @@ function listHTML() {
     order = Object.keys(ROUTES).sort((a, b) => ((ts[a]?.arrive ?? 1e9) - (ts[b]?.arrive ?? 1e9)));
     cards = order.map((id, i) => cardTrip(id, ts[id], i === 0)).join('');
   }
-  return headHTML() + timebarHTML() + `<div class="sortbar"><span>최적 경로순 ⌄</span><button class="iconbtn" data-act="refresh" aria-label="새로고침" style="width:30px;height:30px">${ICON.refresh}</button></div><div class="list">${cards}</div>`;
+  return headHTML() + timebarHTML() + `<div class="sortbar"><span data-act="ui-sort">최적 경로순, 계단 포함 ⌄</span><span class="upd">${fmt(S.now)} 업데이트</span></div><div class="list">${cards}</div>`;
 }
 function pathLine(sim) {
   return `<div class="rc-path">${sim.steps.filter(s => s.leg.t === 'ride').map((s, i) => `${i ? '<span>→</span>' : ''}${lb(s.leg.line)}<span>${s.leg.from} <b class="num">${fmt(s.dep)}</b></span>`).join('')}<span>→ ${sim.steps.filter(s => s.leg.t === 'ride').slice(-1)[0].leg.to}</span></div>`;
@@ -1459,19 +1578,20 @@ function homeRecentHTML() {
     : `<div class="nv-empty">저장한 장소가 아직 없어요</div>`;
 }
 function nvHome() {
-  const chips = ['음식점', '카페', '편의점', '지하철역'].map((c, i) => `<span data-act="ui-chip" data-i="${i}" class="${UI.chip === i ? 'on' : ''}">${c}</span>`).join('');
+  const chips = HCHIPS.map(([c, col, g], i) => `<span data-act="ui-chip" data-i="${i}" class="${UI.chip === i ? 'on' : ''}"><i style="--c:${col}">${g}</i>${c}</span>`).join('');
   const fab = (i, ic) => `<span data-act="ui-fab" data-i="${i}" class="${UI.fab[i] ? 'on' : ''}">${ic}</span>`;
   return `<div class="map">${mapSVG({ viewBox: '15 -130 380 420', align: 'xMidYMin', showAll: true, me: true })}</div>
-  <button class="nv-search" data-act="go-list">${ICON.search}<span>장소, 버스, 지하철 검색</span></button>
+  <button class="nv-search" data-act="ui-search"><span class="nv-n">N</span><span class="ph">네이버지도 검색</span><span class="sc">${HX.scan}</span></button>
+  <div class="nv-wx" data-act="ui-wx">${HX.cloud}<b class="num">12°</b><small>좋음</small></div>
   <button class="nv-go rbtn" data-act="go-list" aria-label="길찾기">${NV.turn}</button>
   <div class="nv-chips">${chips}</div>
   <div class="nv-fabs">${fab(0, NV.layers)}${fab(1, NV.star)}${fab(2, NV.locate)}</div>
-  <div class="nv-sheet${UI.hs === 'min' ? ' min' : ''}"><div class="nv-scale"><i></i><span>200m</span></div><div class="handle"></div>
+  <div class="nv-sheet${UI.hs === 'min' ? ' min' : ''}"><span class="nv-logo">NAVER</span><div class="nv-scale"><i></i><span>200m</span></div><div class="handle"></div>
     <div class="nv-sc"><div class="nv-seg"><span data-act="ui-seg" data-i="0" class="${UI.seg === 0 ? 'on' : ''}">최근 길찾기</span><span data-act="ui-seg" data-i="1" class="${UI.seg === 1 ? 'on' : ''}">즐겨찾기</span></div>
-    <div id="homeList">${homeRecentHTML()}</div></div>
-    <div class="nv-tabbar"><span data-act="ui-tab" data-i="0" class="on">${sm(ICON.pin, 20)}지도</span><span data-act="ui-tab" data-i="1">${sm(NV.turn, 20)}이동</span><span data-act="ui-tab" data-i="2">${NV.star}저장</span><span data-act="ui-tab" data-i="3">${NV.user}MY</span></div>
+    <div id="homeList">${homeRecentHTML()}</div>${homePlacesHTML()}</div>
+    <div class="nv-tabbar"><span data-act="ui-tab" data-i="0" class="on">${sm(ICON.pin, 20)}발견</span><span data-act="ui-tab" data-i="1">${HX.book}예약</span><span data-act="ui-tab" data-i="2">${sm(NV.turn, 20)}이동</span><span data-act="ui-tab" data-i="3">${NV.star}저장</span><span data-act="ui-tab" data-i="4">${NV.user}MY</span></div>
     <div class="nv-note">수업용 프로토타입 · 실제 서비스가 아닙니다</div>
-  </div>`;
+  </div>${UI.search ? searchHTML() : ''}`;
 }
 function nvHead() {
   const ts = S.screen === 'list' ? trips() : null;
@@ -1592,7 +1712,7 @@ function nvCardC(p, top) {
   return `<div class="nv-card">
     <div class="nv-cap">권장 출발${top ? ' <span class="tag">추천</span>' : ''} <span data-live="status" data-r="${id}"></span></div>
     <div class="top"><div class="nv-big">${fmt(p.recL)}</div><div class="nv-dl">늦어도<br><b>${p.dlL == null ? '-' : fmt(p.dlL)}</b></div></div>
-    <div class="nv-line2">${arrTxt(p).txt} 도착 · 약속 ${arrTxt(p).early} 전</div>
+    <div class="nv-line2">${arrTxt(p).txt} 도착 · 약속 ${arrTxt(p).early} 전</div><div class="nv-line3">${FARE[id]} · 환승 ${p.rec.xfers}회 · 도보 ${p.rec.walk}분</div>
     ${S.evid ? `<div class="nv-why">${shortWhy(p.rec)}</div>` : ''}
     ${nvBar(p.rec)}${nvSteps(p.rec, false)}
     <button class="nv-btn pri" data-act="open" data-r="${id}">약속 탑승권 보기</button></div>`;
@@ -1601,7 +1721,7 @@ function nvTrip(id, sim, tag, live) {
   if (!sim) return offCard(id);
   return `<div class="nv-card">
     <div class="top"><div class="nv-big">${sim.arrive - sim.leave}<small>분</small></div>${tag ? `<span class="tag">${tag}</span>` : ''}</div>
-    <div class="nv-line2">${apm(sim.leave)} - ${apm(sim.arrive)}<span class="sep">|</span><span class="mt">환승 ${sim.xfers}회 · 도보 ${sim.walk}분</span></div>
+    <div class="nv-line2">${apm(sim.leave)} - ${apm(sim.arrive)}<span class="sep">|</span>${FARE[id]}</div><div class="nv-line3">환승 ${sim.xfers}회 · 도보 ${sim.walk}분 · 계단 포함</div>
     ${nvBar(sim)}${nvSteps(sim, live)}
     <button class="nv-btn" data-act="open" data-r="${id}">경로 자세히 보기</button></div>`;
 }
@@ -1639,7 +1759,7 @@ function xferCard(p, i) {
 }
 function rtBox(s, mark) {
   const runs = runsOf(s.leg, effInc()), i = runs.findIndex(r => Math.abs(r.dep - s.dep) < 1e-6 && r === s.run) >= 0 ? runs.indexOf(s.run) : runs.findIndex(r => r.dep >= s.dep);
-  const pick = runs.slice(Math.max(0, i - 1), i + 2).filter(r => (r.x ?? r.dep) >= S.now - 0.2);
+  const pick = runs.slice(Math.max(0, i - 1), i + (UI.rtMore[S.sel + s.leg.line] ? 5 : 2)).filter(r => (r.x ?? r.dep) >= S.now - 0.2);
   if (!pick.length) return '';
   const L = LINES[s.leg.line];
   return `<div class="tn-rt">${pick.map(r => {
@@ -1659,8 +1779,8 @@ function nvDetail() {
   const evid = arrC && S.evid, st = sim.steps;
   const head = arrC
     ? `<div class="dt-lab">권장 출발</div><div class="dt-big"><span class="num">${fmt(p.recL)}</span><small>출발</small></div>
-       <div class="dt-sub"><b>${arrTxt(p).txt}</b> 도착<span class="sep">|</span>약속 ${arrTxt(p).early} 전</div><div class="dt-sub2">늦어도 ${fmt(p.dlL)}에는 출발</div>`
-    : `<div class="dt-big"><span class="num">${sim.arrive - sim.leave}</span><small>분</small></div><div class="dt-sub">${apm(sim.leave)} - ${apm(sim.arrive)}</div>`;
+       <div class="dt-sub"><b>${arrTxt(p).txt}</b> 도착<span class="sep">|</span>약속 ${arrTxt(p).early} 전</div><div class="dt-sub2">늦어도 ${fmt(p.dlL)}에는 출발 · ${FARE[id]}</div>`
+    : `<div class="dt-lab2">${dtTag(id)}</div><div class="dt-big"><span class="num">${sim.arrive - sim.leave}</span><small>분</small></div><div class="dt-sub">${apm(sim.leave)} - ${apm(sim.arrive)}<span class="sep">|</span>${FARE[id]}</div>`;
   const rail = (kind, color) => kind === 'dot' ? `<span class="tn-line dot"></span>` : kind === 'none' ? '' : `<span class="tn-line" style="--c:${color}"></span>`;
   const icRide = L => `<span class="tn-ic" style="--c:${L.color}">${sm(ICON.transit, 16)}</span>`;
   const icWalk = `<span class="tn-ic wk">${sm(ICON.walk, 16)}</span>`;
@@ -1669,14 +1789,15 @@ function nvDetail() {
   // 출발
   const s0 = st[0];
   nodes.push(tnNode(`<span class="tn-pin s">출발</span>`, fmt(sim.leave), rail(s0.leg.t === 'walk' ? 'dot' : 'line', s0.leg.t === 'ride' ? LINES[s0.leg.line].color : ''),
-    `<div class="tn-h">홍대입구역</div>${s0.leg.t === 'walk' ? `<div class="tn-s">${s0.leg.to}까지</div><div class="tn-s">도보 <b>${s0.leg.min}분</b></div>` : `<div class="tn-s">승강장까지 1분</div>`}`));
+    `<div class="tn-h">홍대입구역 <small class="tn-ex">9번 출구</small></div>${s0.leg.t === 'walk' ? `<div class="tn-s">${s0.leg.to}까지 도보 ${s0.leg.min * 70}m · <b>${s0.leg.min}분</b></div>` : `<div class="tn-s">승강장까지 1분</div>`}`));
   st.forEach((s, i) => {
     if (s.leg.t !== 'ride') return;
     const L = LINES[s.leg.line], nx = st[i + 1], h = s.next ? Math.max(1, Math.round(s.next.dep - s.dep)) : null;
     nodes.push(tnNode(icRide(L), fmt(s.dep), rail('line', L.color),
-      `<div class="tn-h"><span style="color:${L.color}">${L.bus ? '273' : L.name}</span> ${s.leg.from}${L.bus ? '' : '역'} 승차</div>
+      `<div class="tn-h"><span style="color:${L.color}">${L.bus ? '273' : L.name}</span> ${s.leg.from}${L.bus ? '' : '역'} 승차<button class="tn-save${UI.stopSave[s.leg.line + s.leg.from] ? ' on' : ''}" data-act="ui-stop" data-k="${s.leg.line + s.leg.from}" aria-label="정류장 저장">${HX.pinO}</button></div>
+       <div class="tn-meta">${L.bus ? `정류장 번호 ${STOPNO[s.leg.from] || '14001'}` : `빠른환승 ${QX[s.leg.line + s.leg.from] || '4-2'}`}</div>
        <div class="tn-row"><span class="tn-s" style="margin:0">${esc(s.leg.dir.split(' · ').pop())}${h ? ` · 배차 ${h}분` : ''}</span><span class="tn-pills"><span>실시간</span><span>시간표</span></span></div>
-       ${rtBox(s, arrC)}
+       ${rtBox(s, arrC)}<button class="tn-more" data-act="ui-rtmore" data-k="${S.sel + s.leg.line}">${L.bus ? '버스' : '열차'} 도착정보 ${UI.rtMore[S.sel + s.leg.line] ? '접기' : '더보기'} ›</button>
        <div class="tn-mv">${s.leg.stops}개 ${L.bus ? '정류장' : '역'} 이동 · <b>${Math.round(s.end - s.dep)}분</b> ⌄</div>`));
     const xfer = nx && nx.leg.t === 'walk' && nx.leg.xfer, last = !nx || (nx.leg.t === 'walk' && i + 1 === st.length - 1);
     nodes.push(tnNode(icWalk, fmt(s.end), rail(xfer || last ? 'dot' : 'line', ''),
@@ -1686,12 +1807,13 @@ function nvDetail() {
   const foot = arrC
     ? `<div class="dt-foot"><div class="ft-l"><b class="num">${fmt(p.recL)} 출발</b><span>${arrTxt(p).txt} 도착</span></div><button class="ft-o ${S.watch ? 'on' : ''}" data-act="watch">${S.watch ? '변동 알림 켬' : '변동 알림'}</button><button class="ft-p ${S.alarm ? 'on' : ''}" data-act="alarm">${S.alarm ? '출발 알림 켬' : '출발 알림'}</button></div>`
     : `<div class="dt-foot"><div class="ft-l"><b class="num">${sim.arrive - sim.leave}분</b><span>${apm(sim.arrive)} 도착</span></div><button class="ft-o" data-act="toast" data-msg="시연에서는 준비하지 않았어요">미리보기</button><button class="ft-p" data-act="toast" data-msg="시연에서는 준비하지 않았어요">안내시작</button></div>`;
-  return `<div class="dmap"><button class="iconbtn back" data-act="go-list" aria-label="경로 목록으로">${ICON.back}</button>${mapSVG({ viewBox: routeViewBox(id), routeId: id })}</div>
+  return `<div class="dmap"><button class="iconbtn back" data-act="go-list" aria-label="경로 목록으로">${ICON.back}</button>${mapSVG({ viewBox: routeViewBox(id), routeId: id })}${dtChips()}<span class="nv-logo">NAVER</span></div>
   <div class="dsheet nv-ds"><div class="handle"></div>
     <div class="dt-head">${head}${nvBar(sim)}</div>
     <div class="dt-basis"><span class="num">${fmt(S.now)}</span> 기준${arrC ? ` <span data-live="status" data-r="${id}"></span>` : ` (출발 대기 ${Math.max(0, Math.round(firstRide(sim).dep - S.now - 1))}분)`}</div>
     ${evid ? confHTML(p) : ''}
     <div class="tn-wrap">${nodes.join('')}</div>
+    ${destHTML()}
     <div class="fresh"><i></i><span data-live="fresh"></span></div>
   </div>${foot}`;
 }
@@ -2104,6 +2226,7 @@ function studyHint(arr) {
 // ---------- v1.1 인터랙션 레이어: 지도 이동·확대, 시트 드래그, 화면 전환, 당겨서 새로고침 (정보는 늘리지 않음) ----------
 const UI = { chip: -1, fab: [false, false, false], seg: 0, hs: 'open', sub: 0, dmh: Math.round(Math.max(96, Math.min(200, innerHeight * 0.27))), dmBase: 0, mt: {}, fav: {}, mv: {}, pill: 0 };
 UI.dmBase = UI.dmh;
+Object.assign(UI, { search: false, srDel: {}, hpTab: 0, hpTag: 0, hpFav: {}, pinR: {}, stopSave: {}, rtMore: {}, sort: 0, rf: 15 });
 let _skelArm = false, _popping = false;
 const SHARE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v7h14v-7"/></svg>';
 let _prevScreen = null, _prevSheet = false;
@@ -2117,6 +2240,8 @@ render = function () {
   if (STUDY && _prevScreen && _prevScreen !== scr && !_popping) { try { history.pushState({ s: scr }, ''); } catch (e) {} }
   _prevScreen = scr; _prevSheet = shOpen;
   ixApply();
+  if (scr !== 'home') UI.search = false;
+  ixV13();
   if (_skelArm && !S.sheet && scr === 'list') showSkeleton();
 };
 const mapKey = () => S.screen === 'home' ? 'home' : S.screen === 'detail' ? 'd' + S.sel : null;
@@ -2330,10 +2455,10 @@ function centerOnMe() {
 function showSkeleton() {
   const v = $screen.querySelector('.view'), l = v && v.querySelector('.list'); if (!l) return;
   const sk = document.createElement('div'); sk.className = 'sk-wrap';
-  sk.innerHTML = '<div class="sk-card"><i class="a"></i><i class="b"></i><i class="c"></i></div>'.repeat(3);
+  sk.innerHTML = '<div class="nv-dots"><i></i><i></i><i></i></div>';
   l.prepend(sk); v.classList.add('skel');
   clearTimeout(showSkeleton._t);
-  showSkeleton._t = setTimeout(() => { sk.remove(); v.classList.remove('skel'); }, 420);
+  showSkeleton._t = setTimeout(() => { sk.remove(); v.classList.remove('skel'); }, 480);
 }
 function ixDetailExtras() {
   const d = $screen.querySelector('.dmap'); if (!d) return;
@@ -2372,11 +2497,159 @@ if (STUDY) {
   try { history.replaceState({ base: 1 }, ''); history.pushState({ s: S.screen }, ''); } catch (e) {}
   window.addEventListener('popstate', e => {
     const st = e.state;
+    if (UI.search) { UI.search = false; try { history.pushState({ s: S.screen }, ''); } catch (x) {} render(); return; }
     if (!st || st.base) { try { history.pushState({ s: S.screen }, ''); } catch (x) {} return; }
     if (S.sheet || S.menu) { S.sheet = null; S.menu = false; try { history.pushState({ s: S.screen }, ''); } catch (x) {} render(); return; }
     if (st.s && st.s !== S.screen) { _popping = true; try { go(st.s); } finally { _popping = false; } }
   });
 }
+
+
+// ---------- v1.3 네이버지도 디테일 (판단에 쓰는 경로 정보는 바꾸지 않는 장식·더미) ----------
+const HX = {
+  scan: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/></svg>',
+  cloud: '<svg width="20" height="16" viewBox="0 0 24 18"><circle cx="7" cy="5" r="3.4" fill="#ffc53d"/><path d="M7 16h11a4 4 0 00.6-7.95A6 6 0 007.2 6.1 5 5 0 007 16z" fill="#cfd8e6"/></svg>',
+  book: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16"/></svg>',
+  pinO: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-6-5.4-6-11a6 6 0 1112 0c0 5.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',
+  mark: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  phone: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>',
+  chat: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  edit: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  clock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+};
+const FARE = { R1: '1,550원', R2: '1,550원', R3: '1,500원' };
+const QX = { L2홍대입구: '7-2', L5충정로: '4-1', L3을지로3가: '6-3' };
+const STOPNO = { 홍대입구역: '14061' };
+const HCHIPS = [['음식점', '#ff6a1f', '●'], ['카페', '#a0693f', '●'], ['편의점', '#2f74ff', '●'], ['지하철역', '#00a84d', '●'], ['주차장', '#3b5bdb', 'P'], ['약국', '#e5484d', '+'], ['은행', '#0ca678', '●']];
+
+// 지도 장식은 한 번만 만든다(고정 시드라 매번 같은 모양)
+const MAPDECO = (() => {
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  let blk = '', alley = '';
+  for (let x = -120; x < 560; x += 13) for (let y = -220; y < 360; y += 11) {
+    if (rnd() < .3) continue;
+    const w = 6 + rnd() * 6, h = 5 + rnd() * 4;
+    blk += `M${(x + rnd() * 3).toFixed(1)} ${(y + rnd() * 3).toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h${(-w).toFixed(1)}z`;
+  }
+  for (let i = 0; i < 70; i++) {
+    const x = -100 + rnd() * 640, y = -200 + rnd() * 540, horiz = rnd() < .5, len = 30 + rnd() * 80;
+    alley += horiz ? `M${x.toFixed(0)} ${y.toFixed(0)}h${len.toFixed(0)}` : `M${x.toFixed(0)} ${y.toFixed(0)}v${len.toFixed(0)}`;
+  }
+  const base = `<path d="${blk}" fill="var(--bldg)"/><path d="${alley}" stroke="var(--road)" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  const CAT = [['#ff6a1f', ['칼국수집', '돈까스 하우스', '골목 분식', '한옥 백반', '순대국밥', '마포 갈비', '수제버거', '쌀국수']], ['#a0693f', ['커피 다락', '오후 세시', '브루잉랩', '모퉁이 카페', '베이커리 숲']], ['#2f74ff', ['편의점', '문구점', '꽃집']], ['#e5484d', ['내과의원', '약국']], ['#0ca678', ['은행']]];
+  const hubs = ['hongdae', 'sinchon', 'ewha', 'ahyeon', 'chung', 'seodaemun', 'gwangStn', 'cityhall', 'euljiro1', 'gyeongStn', 'anguk', 'donggyo', 'jongno3'];
+  let poi = '';
+  hubs.forEach(h => {
+    const [cx, cy] = pj(P[h]);
+    for (let k = 0; k < 5; k++) {
+      const c = CAT[Math.floor(rnd() * rnd() * CAT.length)], nm = c[1][Math.floor(rnd() * c[1].length)];
+      const ang = rnd() * Math.PI * 2, rad = 16 + rnd() * 24, x = cx + Math.cos(ang) * rad * 1.3, y = cy + Math.sin(ang) * rad;
+      if (Object.keys(LABELS).some(n => { const [sx, sy] = pj(P[n]); return Math.abs(sx - x) < 26 && Math.abs(sy - y) < 9; })) continue;
+      poi += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="3.4" fill="${c[0]}" stroke="#fff" stroke-width="1"/><circle r="1.1" fill="#fff"/>` +
+        (rnd() < .6 ? `<text x="5" y="2.2" font-size="5.6" fill="var(--label)" font-family="var(--f-app)" paint-order="stroke" stroke="var(--land)" stroke-width="1.8">${nm}</text>` : '') + '</g>';
+    }
+  });
+  ['hongdaeBus', 'donggyo', 'sinchonBus', 'ewhaBus', 'ahyeonBus', 'chungBus', 'seodaemunBus', 'museum', 'gwangBus'].forEach(b => {
+    const [x, y] = pj(P[b]); poi += `<rect x="${(x - 2.6).toFixed(1)}" y="${(y + 4).toFixed(1)}" width="5.2" height="5.2" rx="1.2" fill="var(--bus)" stroke="#fff" stroke-width=".8"/>`;
+  });
+  return { base, poi };
+})();
+function lineTags(rid) {
+  let s = '';
+  ROUTES[rid].legs.forEach(l => {
+    if (l.t !== 'ride' || l.geo.length < 2) return;
+    const m = Math.floor((l.geo.length - 1) / 2), g = l.geo[m], g2 = l.geo[m + 1] || g;
+    const [a, b] = pj(P[g]), [c, d] = pj(P[g2]), x = (a + c) / 2, y = (b + d) / 2;
+    const L = LINES[l.line], t = L.bus ? '273' : L.name, w = t.length * 6.4 + 14;
+    s += `<g transform="translate(${x.toFixed(1)} ${(y - 12).toFixed(1)})"><rect x="${(-w / 2).toFixed(1)}" y="-6.5" width="${w.toFixed(1)}" height="13" rx="3" fill="${L.color}" stroke="#fff" stroke-width="1"/><text x="-2.5" y="2.8" font-size="7.2" font-weight="800" text-anchor="middle" fill="#fff" font-family="var(--f-app)">${t}</text><path d="M${(w / 2 - 6).toFixed(1)} -2.2l2 2.2-2 2.2" stroke="#fff" stroke-width="1.1" fill="none"/></g>`;
+  });
+  return s;
+}
+
+// 홈: 이 주변 많이 찾는 장소(더미)
+const HPLACES = [['서교 칼국수', '한식', '350m', '#e9b98a', '#a8673a'], ['모퉁이 카페', '카페', '210m', '#d9c3a5', '#7b5a3c'], ['연남 수제버거', '햄버거', '480m', '#f2c46d', '#b86b2b'], ['오후 세시', '디저트', '520m', '#f3d7d9', '#c4737c']];
+function homePlacesHTML() {
+  const tags = ['#지금인기', '저장 많은', '리뷰 급증', '길찾기 많은'];
+  return `<div class="hp">
+    <div class="hp-tabs">${['마포구 서교동', '전국 트렌드'].map((t, i) => `<span data-act="ui-hptab" data-i="${i}" class="${UI.hpTab === i ? 'on' : ''}">${i === 0 ? HX.pinO : ''}${t}</span>`).join('')}</div>
+    <div class="hp-h"><b>이 주변 많이 찾는 장소</b><small>14분 전 업데이트</small></div>
+    <div class="hp-tags">${tags.map((t, i) => `<span data-act="ui-hptag" data-i="${i}" class="${UI.hpTag === i ? 'on' : ''}">${t}</span>`).join('')}</div>
+    <div class="hp-cards">${HPLACES.map((p0, i) => { const q = HPLACES[(i + UI.hpTag) % HPLACES.length]; return `<div class="hp-c" data-act="ui-place">
+      <div class="hp-img" style="--a:${q[3]};--b:${q[4]}"><i></i><i></i></div>
+      <div class="hp-t"><b class="num">${i + 1}</b> ${q[0]}<button class="hp-star${UI.hpFav[q[0]] ? ' on' : ''}" data-act="ui-hpstar" data-k="${q[0]}" aria-label="저장">${NV.star}</button></div>
+      <div class="hp-s">${q[1]} · ${q[2]}</div></div>`; }).join('')}</div></div>`;
+}
+const SRCH = [['지하철', '홍대입구역', '10.31.'], ['장소', '경복궁 광화문', '10.30.'], ['검색어', '서교동 카페', '10.28.'], ['지하철', '합정역', '10.27.'], ['장소', '덕수궁', '10.21.']];
+function searchHTML() {
+  return `<div class="nv-srch">
+    <div class="sr-top"><button class="iconbtn" data-act="ui-search-close" aria-label="닫기">${HX.back}</button><div class="sr-in">장소, 버스, 지하철, 도로 검색</div><span class="sc">${HX.scan}</span></div>
+    <div class="sr-sc">
+    <div class="sr-h">최근 길찾기</div>
+    <button class="sr-row" data-act="go-list"><span class="ic r">${ICON.transit}</span><span class="tx"><b>홍대입구역 → 경복궁 광화문(정문)</b></span><small>10.31.</small></button>
+    <div class="sr-h">최근 검색<span data-act="toast" data-msg="시연에서는 준비하지 않았어요">편집</span></div>
+    ${SRCH.map((r, i) => UI.srDel[i] ? '' : `<div class="sr-row" data-act="ui-srrow"><span class="ic">${r[0] === '검색어' ? ICON.search : r[0] === '지하철' ? ICON.transit : HX.pinO}</span><span class="tx"><b>${r[1]}</b></span><small>${r[2]}</small><button class="x" data-act="ui-srdel" data-i="${i}" aria-label="삭제">${HX.x}</button></div>`).join('')}
+    <button class="sr-more" data-act="toast" data-msg="시연에서는 준비하지 않았어요">최근 검색 더보기 ›</button></div></div>`;
+}
+// 상세: 다른 경로 탭 · 목적지 정보
+function dtTag(id) { const ts = trips(); const ids = Object.keys(ROUTES).filter(k => ts[k]).sort((a, b) => ts[a].arrive - ts[b].arrive); return ids[0] === id ? '최단' : ''; }
+function dtChips() {
+  const arrC = isArriveC(), nm = { R1: '2호선·5호선', R2: '2호선·3호선', R3: '273번' };
+  let items;
+  if (arrC) { const ps = plans(); items = Object.keys(ROUTES).filter(k => ps[k] && ps[k].recL != null).sort((a, b) => ps[b].recL - ps[a].recL).map(k => [k, fmt(ps[k].recL) + ' 출발']); }
+  else { const ts = S.cond === 'B' && S.q.type === 'arrive' ? bTrips() : trips(); items = Object.keys(ROUTES).filter(k => ts[k]).sort((a, b) => ts[a].arrive - ts[b].arrive).map(k => [k, (ts[k].arrive - ts[k].leave) + '분']); }
+  return `<div class="dt-rchips">${items.map(([k, v], i) => `<button class="${k === S.sel ? 'on' : ''}" ${k === S.sel ? '' : `data-act="ui-route" data-r="${k}"`}>${i === 0 ? `<b>${arrC ? '추천' : '최단'}</b>` : ''}${nm[k]}<i></i>${v}</button>`).join('')}</div>`;
+}
+function destHTML() {
+  return `<div class="dst">
+    <button class="dst-h" data-act="ui-place"><span class="dst-ic">${HX.pinO}</span><span><b>경복궁 광화문(정문)</b><small>서울 종로구 사직로 161</small></span><span class="ch">›</span></button>
+    <div class="dst-btns"><span data-act="toast" data-msg="시연에서는 전화 연결을 준비하지 않았어요">${HX.phone}전화하기</span><span data-act="toast" data-msg="시연에서는 준비하지 않았어요">${HX.clock}운영시간</span></div>
+    <div class="dst-rv" data-act="toast" data-msg="시연에서는 거리뷰를 준비하지 않았어요"><div class="rv-sky"></div><div class="rv-gate"><i></i><i></i><i></i></div><div class="rv-road"></div><span class="rv-cap">도로의 오른쪽에 있습니다</span><span class="rv-ic">${HX.pinO}</span></div>
+    <button class="dst-row" data-act="toast" data-msg="의견 남기기는 시연에서 준비하지 않았어요">${HX.chat}<span>보고 있는 경로에 대한 의견을 들려주세요.</span>›</button>
+    <button class="dst-row sub" data-act="toast" data-msg="시연에서는 준비하지 않았어요">${HX.edit}<span>정보 수정 제안</span>›</button></div>`;
+}
+// 자동 새로고침 카운트다운(15초마다 원이 한 바퀴 · 경로 정보는 바뀌지 않음)
+const RF_C = 2 * Math.PI * 15;
+function rfHTML() { return `<button class="nv-rf" data-act="ui-rf" aria-label="새로고침"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" style="stroke-dasharray:${RF_C.toFixed(1)};stroke-dashoffset:${(RF_C * (1 - UI.rf / 15)).toFixed(1)}"/></svg><b class="num">${UI.rf}</b><span class="ar">${ICON.refresh}</span></button>`; }
+function rfSpin(btn) { if (!btn) return; btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin'); }
+setInterval(() => {
+  UI.rf = UI.rf <= 1 ? 15 : UI.rf - 1;
+  const b = $screen.querySelector('.nv-rf'); if (!b) return;
+  const fg = b.querySelector('.fg'), n = b.querySelector('b');
+  if (fg) fg.style.strokeDashoffset = (RF_C * (1 - UI.rf / 15)).toFixed(1);
+  if (n) n.textContent = UI.rf;
+  if (UI.rf === 15) rfSpin(b);
+}, 1000);
+function ixV13() {
+  const scr = S.screen;
+  $screen.querySelectorAll('.nv-rf').forEach(x => x.remove());
+  if (scr === 'list' || scr === 'detail') { const w = document.createElement('div'); w.innerHTML = rfHTML(); const b = w.firstChild; b.classList.add(scr === 'detail' ? 'ondt' : 'onls'); $screen.appendChild(b); }
+  if (scr === 'list') {
+    $screen.querySelectorAll('.nv-card').forEach(c => {
+      const ob = c.querySelector('[data-act="open"]'); if (!ob) return;
+      const r = ob.dataset.r; c.dataset.act = 'open'; c.dataset.r = r;
+      if (!c.querySelector('.nv-pinr')) { const b = document.createElement('button'); b.className = 'nv-pinr' + (UI.pinR[r] ? ' on' : ''); b.dataset.act = 'ui-pinr'; b.dataset.r = r; b.setAttribute('aria-label', '경로 저장'); b.innerHTML = HX.mark; c.appendChild(b); }
+    });
+  }
+}
+Object.assign(ACT, {
+  'ui-search': () => { UI.search = true; render(); },
+  'ui-search-close': () => { UI.search = false; render(); },
+  'ui-srdel': d => { UI.srDel[+d.i] = true; render(); },
+  'ui-srrow': () => toast('시연에서는 이 경로 길찾기만 준비했어요'),
+  'ui-wx': () => toast('서울 마포구 · 맑음 12° · 미세먼지 좋음'),
+  'ui-hptab': d => { if (+d.i === 1) toast('시연에서는 주변 장소만 준비했어요'); },
+  'ui-hptag': d => { UI.hpTag = +d.i; const el = $screen.querySelector('.hp'); if (el) { const n = document.createElement('div'); n.innerHTML = homePlacesHTML(); el.replaceWith(n.firstElementChild); } },
+  'ui-hpstar': (d, b) => { UI.hpFav[d.k] = !UI.hpFav[d.k]; b.classList.toggle('on', UI.hpFav[d.k]); toast(UI.hpFav[d.k] ? '저장했어요' : '저장을 취소했어요'); },
+  'ui-place': () => toast('시연에서는 장소 상세를 준비하지 않았어요'),
+  'ui-pinr': (d, b) => { UI.pinR[d.r] = !UI.pinR[d.r]; b.classList.toggle('on', UI.pinR[d.r]); toast(UI.pinR[d.r] ? '경로를 저장했어요' : '저장을 취소했어요'); },
+  'ui-stop': (d, b) => { UI.stopSave[d.k] = !UI.stopSave[d.k]; b.classList.toggle('on', UI.stopSave[d.k]); toast(UI.stopSave[d.k] ? '즐겨찾기에 추가했어요' : '즐겨찾기에서 뺐어요'); },
+  'ui-rtmore': d => { UI.rtMore[d.k] = !UI.rtMore[d.k]; render(); },
+  'ui-sort': () => toast('시연에서는 최적 경로순만 준비했어요'),
+  'ui-route': d => { ACT.open(d); const ds = $screen.querySelector('.dsheet'); if (ds) ds.scrollTop = 0; },
+  'ui-rf': (d, b) => { UI.rf = 15; rfSpin(b); const f = b.querySelector('.fg'); if (f) f.style.strokeDashoffset = 0; if (S.screen === 'list') ixRefresh(null); else { const v = $screen.querySelector('.dsheet'); if (v) { v.classList.remove('refreshing'); void v.offsetWidth; v.classList.add('refreshing'); } } },
+});
 
 // ---------- 시작 ----------
 renderTT();
