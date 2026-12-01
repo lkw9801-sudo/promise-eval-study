@@ -591,6 +591,41 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 /* 상세: 지도/시트 높이 조절 */
 .dmap.snap{transition:height .25s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.view.vin-f,.view.vin-b,.sheet.sh-in,.scrim.sc-in,.nv-sc,.dmap.snap{animation:none;transition:none}}
+
+/* v1.2 */
+.me-dot{fill:#2b7bff;stroke:#fff;stroke-width:2}
+.me-ring{fill:rgba(43,123,255,.3);transform-box:fill-box;transform-origin:center;animation:mepulse 2.2s ease-out infinite}
+@keyframes mepulse{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.8);opacity:0}}
+.nv-scale{position:absolute;top:-26px;left:14px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--app-ink-2);text-shadow:0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.nv-scale i{display:block;width:46px;height:6px;border:2px solid var(--app-ink-2);border-top:0;box-sizing:border-box}
+.view.skel .list>*:not(.sk-wrap){display:none}
+.sk-card{margin:12px 14px;padding:16px;border-radius:14px;border:1px solid var(--app-line);background:var(--app)}
+.sk-card i{display:block;border-radius:6px;background:linear-gradient(90deg,var(--app-2) 25%,var(--app-3) 37%,var(--app-2) 63%);background-size:400% 100%;animation:skshim 1.1s ease infinite}
+.sk-card i.a{width:42%;height:30px;margin-bottom:12px}
+.sk-card i.b{width:78%;height:14px;margin-bottom:12px}
+.sk-card i.c{width:100%;height:46px}
+@keyframes skshim{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.ix-tools{position:absolute;top:8px;right:10px;z-index:3;display:flex;gap:8px}
+.ix-tools .iconbtn{background:var(--app);box-shadow:var(--shadow);border-radius:50%}
+.ix-tools .iconbtn.on{color:#f5a300}
+.ix-tools .iconbtn.on svg{fill:currentColor}
+.ix-tools .iconbtn.pop svg{animation:ixpop .32s ease}
+@keyframes ixpop{50%{transform:scale(1.4)}}
+.tn-mv{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mvc{display:inline-block;transition:transform .25s}
+.tn-mv.open .mvc{transform:rotate(180deg)}
+.mv-list{max-height:0;overflow:hidden;opacity:0;transition:max-height .3s ease,opacity .25s}
+.mv-list.open{max-height:260px;opacity:1}
+.mv-r{display:flex;align-items:center;gap:10px;padding:7px 0 7px 4px}
+.mv-r i{width:7px;height:7px;border-radius:50%;background:var(--app-3);flex:none}
+.mv-r b{height:10px;border-radius:5px;background:var(--app-3);display:block}
+.tn-pills span{cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.tn-pills span.on{background:var(--app-ink);color:var(--app);border-color:var(--app-ink)}
+.handle::after{top:-18px;bottom:-18px}
+.dsheet>.handle{position:sticky;top:0;z-index:4;width:auto;height:26px;margin:-8px -14px 0;background:var(--app-2);border-radius:16px 16px 0 0}
+.dsheet>.handle::before{content:"";position:absolute;left:50%;top:11px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--app-3)}
+.dsheet>.handle::after{left:0;right:0;top:-4px;bottom:-4px}
+@media (prefers-reduced-motion:reduce){.me-ring,.sk-card i{animation:none}}
 </style>
 <header class="top">
   <div>
@@ -1010,7 +1045,7 @@ function ptsD(pts) { return pts.map((p, i) => { const [x, y] = pj(p); return (i 
 function roadD(pts) { return pts.map((p, i) => { const [x, y] = pj(p); return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }).join(' '); }
 
 function mapSVG(opts) {
-  const { viewBox, routeId, align = 'xMidYMid', showAll = false } = opts;
+  const { viewBox, routeId, align = 'xMidYMid', showAll = false, me = false } = opts;
   let s = `<svg viewBox="${viewBox}" preserveAspectRatio="${align} meet" role="img" aria-label="경로 개략도">`;
   s += `<rect x="-600" y="-900" width="1600" height="2200" fill="var(--land)"/>`;
   AREAS.forEach(a => { s += `<path d="${ptsD(a.pts)}" fill="${a.c}"/>`; });
@@ -1033,12 +1068,13 @@ function mapSVG(opts) {
   pts.forEach(n => { const [x, y] = pj(P[n]); s += `<circle cx="${x}" cy="${y}" r="2.6" fill="var(--app)" stroke="var(--app-ink-2)" stroke-width="1.2"/>`; if (LABELS[n]) s += `<text x="${x + 4}" y="${y - 4}" font-size="7.5" fill="var(--app-ink-2)" font-family="var(--f-app)">${LABELS[n]}</text>`; });
   const pin = (n, c, t) => { const [x, y] = pj(P[n]); return `<g transform="translate(${x} ${y})"><path d="M0 0 C-5 -7 -8 -10 -8 -14 A8 8 0 1 1 8 -14 C8 -10 5 -7 0 0Z" fill="${c}"/><circle cy="-14" r="3.2" fill="var(--app)"/><text y="-25" font-size="8.5" font-weight="700" text-anchor="middle" fill="var(--app-ink)" font-family="var(--f-app)" paint-order="stroke" stroke="var(--land)" stroke-width="3">${t}</text></g>`; };
   s += pin('hongdae', 'var(--act)', '홍대입구역') + pin('gate', 'var(--bad)', '광화문');
+  if (me) { const [mx, my] = pj(P['hongdae']); s += `<g transform="translate(${mx + 15} ${my + 9})"><circle class="me-ring" r="9"/><circle class="me-dot" r="5.5"/></g>`; }
   return s + '</svg>';
 }
 function routeViewBox(rid, w = 375, h = 200) {
   const xs = [], ys = [];
   ROUTES[rid].legs.forEach(l => l.geo.forEach(g => { const [x, y] = pj(P[g]); xs.push(x); ys.push(y); }));
-  let x0 = Math.min(...xs) - 18, x1 = Math.max(...xs) + 18, y0 = Math.min(...ys) - 34, y1 = Math.max(...ys) + 14;
+  let x0 = Math.min(...xs) - 18, x1 = Math.max(...xs) + 56, y0 = Math.min(...ys) - 34, y1 = Math.max(...ys) + 14;
   const ar = w / h; let bw = x1 - x0, bh = y1 - y0;
   if (bw / bh < ar) { const nw = bh * ar; x0 -= (nw - bw) / 2; bw = nw; } else { const nh = bw / ar; y0 -= (nh - bh) / 2; bh = nh; }
   return `${x0.toFixed(1)} ${y0.toFixed(1)} ${bw.toFixed(1)} ${bh.toFixed(1)}`;
@@ -1424,12 +1460,12 @@ function homeRecentHTML() {
 function nvHome() {
   const chips = ['음식점', '카페', '편의점', '지하철역'].map((c, i) => `<span data-act="ui-chip" data-i="${i}" class="${UI.chip === i ? 'on' : ''}">${c}</span>`).join('');
   const fab = (i, ic) => `<span data-act="ui-fab" data-i="${i}" class="${UI.fab[i] ? 'on' : ''}">${ic}</span>`;
-  return `<div class="map">${mapSVG({ viewBox: '15 -130 380 420', align: 'xMidYMin', showAll: true })}</div>
+  return `<div class="map">${mapSVG({ viewBox: '15 -130 380 420', align: 'xMidYMin', showAll: true, me: true })}</div>
   <button class="nv-search" data-act="go-list">${ICON.search}<span>장소, 버스, 지하철 검색</span></button>
   <button class="nv-go rbtn" data-act="go-list" aria-label="길찾기">${NV.turn}</button>
   <div class="nv-chips">${chips}</div>
   <div class="nv-fabs">${fab(0, NV.layers)}${fab(1, NV.star)}${fab(2, NV.locate)}</div>
-  <div class="nv-sheet${UI.hs === 'min' ? ' min' : ''}"><div class="handle"></div>
+  <div class="nv-sheet${UI.hs === 'min' ? ' min' : ''}"><div class="nv-scale"><i></i><span>200m</span></div><div class="handle"></div>
     <div class="nv-sc"><div class="nv-seg"><span data-act="ui-seg" data-i="0" class="${UI.seg === 0 ? 'on' : ''}">최근 길찾기</span><span data-act="ui-seg" data-i="1" class="${UI.seg === 1 ? 'on' : ''}">즐겨찾기</span></div>
     <div id="homeList">${homeRecentHTML()}</div></div>
     <div class="nv-tabbar"><span data-act="ui-tab" data-i="0" class="on">${sm(ICON.pin, 20)}지도</span><span data-act="ui-tab" data-i="1">${sm(NV.turn, 20)}이동</span><span data-act="ui-tab" data-i="2">${NV.star}저장</span><span data-act="ui-tab" data-i="3">${NV.user}MY</span></div>
@@ -2065,7 +2101,9 @@ function studyHint(arr) {
     : `<div class="sh"><span class="nw">NEW</span> 약속 시각을 정하면 <b>몇 시에 나서야 하는지</b> 알려 줘요. <b>‘도착 시각 지정’</b>을 눌러 보세요.</div>`;
 }
 // ---------- v1.1 인터랙션 레이어: 지도 이동·확대, 시트 드래그, 화면 전환, 당겨서 새로고침 (정보는 늘리지 않음) ----------
-const UI = { chip: -1, fab: [false, false, false], seg: 0, hs: 'open', sub: 0, dmh: 200, mt: {} };
+const UI = { chip: -1, fab: [false, false, false], seg: 0, hs: 'open', sub: 0, dmh: 200, mt: {}, fav: {}, mv: {}, pill: 0 };
+let _skelArm = false, _popping = false;
+const SHARE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v7h14v-7"/></svg>';
 let _prevScreen = null, _prevSheet = false;
 const _render0 = render;
 render = function () {
@@ -2074,8 +2112,10 @@ render = function () {
   const v = $screen.querySelector('.view');
   if (v && _prevScreen && _prevScreen !== scr) { const o = { home: 0, list: 1, detail: 2 }; v.classList.add(o[scr] > o[_prevScreen] ? 'vin-f' : 'vin-b'); }
   if (shOpen && !_prevSheet) { const sh = $screen.querySelector('.sheet'), sc = $screen.querySelector('.scrim'); if (sh) sh.classList.add('sh-in'); if (sc) sc.classList.add('sc-in'); }
+  if (STUDY && _prevScreen && _prevScreen !== scr && !_popping) { try { history.pushState({ s: scr }, ''); } catch (e) {} }
   _prevScreen = scr; _prevSheet = shOpen;
   ixApply();
+  if (_skelArm && !S.sheet && scr === 'list') showSkeleton();
 };
 const mapKey = () => S.screen === 'home' ? 'home' : S.screen === 'detail' ? 'd' + S.sel : null;
 const mapEl = () => $screen.querySelector(S.screen === 'home' ? '.map' : '.dmap');
@@ -2083,11 +2123,14 @@ function applyMT(anim) {
   const k = mapKey(), el = mapEl(); if (!k || !el) return;
   const svg = el.querySelector('svg'); if (!svg) return;
   const t = UI.mt[k] || { x: 0, y: 0, k: 1 };
+  scaleLabel(t.k);
   svg.style.transition = anim ? 'transform .32s cubic-bezier(.2,.8,.2,1)' : 'none';
   svg.style.transform = `translate(${t.x}px,${t.y}px) scale(${t.k})`;
 }
+function scaleLabel(k) { const sc = $screen.querySelector('.nv-scale span'); if (sc) sc.textContent = k < 1.4 ? '200m' : k < 2.2 ? '100m' : k < 3 ? '50m' : '30m'; }
 function ixApply() {
   applyMT(false);
+  if (S.screen === 'detail') ixDetailExtras();
   if (S.screen === 'detail') { const d = $screen.querySelector('.dmap'); if (d) d.style.height = UI.dmh + 'px'; }
   if (S.screen !== 'home' && !$screen.querySelector('.ix-edge')) { const e = document.createElement('div'); e.className = 'ix-edge'; $screen.appendChild(e); }
 }
@@ -2110,13 +2153,14 @@ $screen.addEventListener('pointerdown', e => {
   if (t.closest('.ix-edge')) { G = { k: 'edge', x0: e.clientX, view: $screen.querySelector('.view') }; $screen.setPointerCapture(e.pointerId); return; }
   if (t.closest('.sheet .handle')) { G = { k: 'sh', y0: e.clientY, el: t.closest('.sheet') }; $screen.setPointerCapture(e.pointerId); return; }
   if (t.closest('.nv-sheet .handle')) { G = { k: 'hs', y0: e.clientY, el: t.closest('.nv-sheet') }; $screen.setPointerCapture(e.pointerId); return; }
-  if (t.closest('.dsheet .handle')) { const dm = $screen.querySelector('.dmap'); G = { k: 'ds', y0: e.clientY, h0: dm.offsetHeight, el: dm }; $screen.setPointerCapture(e.pointerId); return; }
+  if (t.closest('.dsheet .handle')) { const dm = $screen.querySelector('.dmap'); G = { k: 'ds', y0: e.clientY, h0: dm.offsetHeight, el: dm, hist: [{ t: e.timeStamp, y: e.clientY }] }; $screen.setPointerCapture(e.pointerId); return; }
   const m = t.closest('.map, .dmap');
   if (m && !t.closest('button')) {
+    stopInertia();
     PT.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const key = mapKey(); if (!key) return;
     const tt = UI.mt[key] || (UI.mt[key] = { x: 0, y: 0, k: 1 });
-    G = { k: 'map', el: m, key, x0: tt.x, y0: tt.y, sx: e.clientX, sy: e.clientY, moved: false, d0: 0, k0: tt.k };
+    G = { k: 'map', el: m, key, x0: tt.x, y0: tt.y, sx: e.clientX, sy: e.clientY, moved: false, d0: 0, k0: tt.k, hist: [{ t: e.timeStamp, x: e.clientX, y: e.clientY }], pinch: false };
     $screen.setPointerCapture(e.pointerId);
   }
 });
@@ -2129,12 +2173,14 @@ $screen.addEventListener('pointermove', e => {
       const [a, b] = [...PT.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
       if (!G.d0) { G.d0 = d; G.k0 = t.k; return; }
       const f = (G.k0 * d / G.d0) / t.k; zoomAt(G.el, G.key, f, (a.x + b.x) / 2, (a.y + b.y) / 2);
-      G.moved = true;
+      G.moved = true; G.pinch = true;
     } else {
       const dx = e.clientX - G.sx, dy = e.clientY - G.sy;
       if (!G.moved && Math.hypot(dx, dy) < 4) return;
       G.moved = true; t.x = G.x0 + dx; t.y = G.y0 + dy; clampMT(t, G.el);
+      G.hist.push({ t: e.timeStamp, x: e.clientX, y: e.clientY }); if (G.hist.length > 6) G.hist.shift();
     }
+    scaleLabel(t.k);
     if (svg) { svg.style.transition = 'none'; svg.style.transform = `translate(${t.x}px,${t.y}px) scale(${t.k})`; }
   } else if (G.k === 'hs') {
     const dy = e.clientY - G.y0; if (Math.abs(dy) > 6) G.moved = true;
@@ -2142,7 +2188,8 @@ $screen.addEventListener('pointermove', e => {
     const dy = Math.max(0, e.clientY - G.y0); G.dy = dy; if (dy > 3) G.moved = true; G.el.style.transition = 'none'; G.el.style.transform = `translateY(${dy}px)`;
   } else if (G.k === 'ds') {
     const dy = e.clientY - G.y0; if (Math.abs(dy) > 3) G.moved = true;
-    G.el.classList.remove('snap'); G.el.style.height = Math.max(80, Math.min(330, G.h0 + dy)) + 'px';
+    G.hist.push({ t: e.timeStamp, y: e.clientY }); if (G.hist.length > 6) G.hist.shift();
+    G.el.classList.remove('snap'); G.el.style.height = Math.max(52, Math.min(330, G.h0 + dy)) + 'px';
   } else if (G.k === 'edge') {
     const dx = Math.max(0, e.clientX - G.x0); G.dx = dx;
     if (G.view) { G.view.style.transition = 'none'; G.view.style.transform = `translateX(${dx * .6}px)`; G.view.style.opacity = String(1 - Math.min(.5, dx / 400)); }
@@ -2151,7 +2198,7 @@ $screen.addEventListener('pointermove', e => {
 function endGesture(e) {
   PT.delete(e.pointerId);
   if (!G) return; const g = G;
-  if (g.k === 'map') { if (PT.size === 0) G = null; else { g.d0 = 0; } return; }
+  if (g.k === 'map') { if (PT.size === 0) { G = null; if (g.moved && !g.pinch) startInertia(g); } else { g.d0 = 0; } return; }
   G = null;
   if (g.k === 'hs') {
     const dy = e.clientY - g.y0, want = !g.moved ? (UI.hs === 'min' ? 'open' : 'min') : dy > 24 ? 'min' : dy < -24 ? 'open' : UI.hs;
@@ -2160,7 +2207,13 @@ function endGesture(e) {
     if ((g.dy || 0) > 90) { g.el.classList.add('sh-out'); g.el.style.transform = ''; setTimeout(() => ACT['close-sheet'](), 190); }
     else { g.el.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; g.el.style.transform = ''; }
   } else if (g.k === 'ds') {
-    const h = g.el.offsetHeight, opts = [90, 200, 300], to = g.moved ? opts.reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a) : (UI.dmh === 200 ? 90 : 200);
+    const stops = [56, 200, 320], near = v => stops.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
+    const h = g.el.offsetHeight, hs = g.hist || [], a = hs[Math.max(0, hs.length - 4)], b = hs[hs.length - 1];
+    const v = a && b && b.t > a.t && performance.now() - b.t < 90 ? (b.y - a.y) / (b.t - a.t) : 0;   // px/ms, 아래로 끌면 +
+    let to;
+    if (!g.moved) to = UI.dmh === 200 ? 56 : 200;
+    else if (Math.abs(v) > .4) { const i0 = stops.indexOf(near(g.h0)); to = stops[Math.max(0, Math.min(2, i0 + (v > 0 ? 1 : -1)))]; }
+    else to = near(h);
     g.el.classList.add('snap'); g.el.style.height = to + 'px'; UI.dmh = to;
   } else if (g.k === 'edge') {
     const v = g.view;
@@ -2226,7 +2279,7 @@ Object.assign(ACT, {
   'ui-chip': (d, b) => { const i = +d.i; UI.chip = UI.chip === i ? -1 : i; document.querySelectorAll('.nv-chips span').forEach((x, j) => x.classList.toggle('on', j === UI.chip)); },
   'ui-fab': (d, b) => {
     const i = +d.i;
-    if (i === 2) { UI.mt.home = { x: 0, y: 0, k: 1 }; applyMT(true); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); return; }
+    if (i === 2) { stopInertia(); centerOnMe(); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); return; }
     UI.fab[i] = !UI.fab[i]; b.classList.toggle('on', UI.fab[i]);
   },
   'ui-seg': d => {
@@ -2242,6 +2295,86 @@ Object.assign(ACT, {
   },
   'swap': (d, b) => { b.classList.remove('rot'); void b.offsetWidth; b.classList.add('rot'); toast('시연에서는 출발지와 도착지가 고정돼 있어요'); },
 });
+
+
+// ----- v1.2: 관성 이동, 내 위치, 로딩, 상세 동작, 뒤로 가기 -----
+let _inr = 0;
+function stopInertia() { if (_inr) cancelAnimationFrame(_inr); _inr = 0; }
+function startInertia(g) {
+  const h = g.hist || []; if (h.length < 2) return;
+  const a = h[Math.max(0, h.length - 4)], b = h[h.length - 1], dt = b.t - a.t;
+  if (dt <= 0 || performance.now() - b.t > 90) return;
+  let vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
+  if (Math.hypot(vx, vy) < .2) return;
+  const key = g.key; let last = performance.now();
+  const step = now => {
+    const d = Math.min(32, now - last); last = now;
+    const t = UI.mt[key], el = mapEl(); if (!t || !el || mapKey() !== key) { _inr = 0; return; }
+    t.x += vx * d; t.y += vy * d;
+    const ox = t.x, oy = t.y; clampMT(t, el); if (t.x !== ox) vx = 0; if (t.y !== oy) vy = 0;
+    const f = Math.exp(-d / 320); vx *= f; vy *= f;
+    applyMT(false);
+    if (Math.hypot(vx, vy) < .02) { _inr = 0; return; }
+    _inr = requestAnimationFrame(step);
+  };
+  _inr = requestAnimationFrame(step);
+}
+function centerOnMe() {
+  const el = $screen.querySelector('.map'), dot = el && el.querySelector('.me-dot'); if (!dot) return;
+  const t = UI.mt.home || (UI.mt.home = { x: 0, y: 0, k: 1 }), r = el.getBoundingClientRect(), c = dot.getBoundingClientRect();
+  const px = ((c.left + c.width / 2) - (r.left + r.width / 2) - t.x) / t.k, py = ((c.top + c.height / 2) - (r.top + r.height / 2) - t.y) / t.k;
+  const k = 1.7; t.k = k; t.x = -k * px; t.y = -k * py + (UI.hs === 'min' ? 0 : -70); clampMT(t, el); applyMT(true);
+}
+function showSkeleton() {
+  const v = $screen.querySelector('.view'), l = v && v.querySelector('.list'); if (!l) return;
+  const sk = document.createElement('div'); sk.className = 'sk-wrap';
+  sk.innerHTML = '<div class="sk-card"><i class="a"></i><i class="b"></i><i class="c"></i></div>'.repeat(3);
+  l.prepend(sk); v.classList.add('skel');
+  clearTimeout(showSkeleton._t);
+  showSkeleton._t = setTimeout(() => { sk.remove(); v.classList.remove('skel'); }, 420);
+}
+function ixDetailExtras() {
+  const d = $screen.querySelector('.dmap'); if (!d) return;
+  if (!d.querySelector('.ix-tools')) {
+    const w = document.createElement('div'); w.className = 'ix-tools';
+    w.innerHTML = `<button class="iconbtn${UI.fav[S.sel] ? ' on' : ''}" data-act="ui-fav" aria-label="저장">${NV.star}</button><button class="iconbtn" data-act="ui-share" aria-label="공유">${SHARE_ICON}</button>`;
+    d.appendChild(w);
+  }
+  $screen.querySelectorAll('.tn-mv').forEach((mv, i) => {
+    const key = S.sel + '-' + i;
+    if (!mv.querySelector('.mvc')) mv.innerHTML = mv.innerHTML.replace('⌄', '<span class="mvc">⌄</span>');
+    mv.dataset.act = 'ui-mv'; mv.dataset.k = key;
+    let ls = mv.nextElementSibling;
+    if (!ls || !ls.classList.contains('mv-list')) {
+      const n = Math.max(0, (parseInt(mv.textContent, 10) || 1) - 1);
+      ls = document.createElement('div'); ls.className = 'mv-list';
+      ls.innerHTML = Array.from({ length: n }, (_, j) => `<div class="mv-r"><i></i><b style="width:${[46, 62, 38, 54, 70][j % 5]}%"></b></div>`).join('');
+      mv.after(ls);
+    }
+    mv.classList.toggle('open', !!UI.mv[key]); ls.classList.toggle('open', !!UI.mv[key]);
+  });
+  $screen.querySelectorAll('.tn-pills').forEach(p => p.querySelectorAll('span').forEach((x, j) => { x.dataset.act = 'ui-pill'; x.dataset.i = j; x.classList.toggle('on', j === UI.pill); }));
+}
+Object.assign(ACT, {
+  'ui-fav': (d, b) => { UI.fav[S.sel] = !UI.fav[S.sel]; b.classList.toggle('on', UI.fav[S.sel]); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); toast(UI.fav[S.sel] ? '저장했어요' : '저장을 취소했어요'); },
+  'ui-share': () => toast('시연에서는 공유 기능을 준비하지 않았어요'),
+  'ui-mv': (d, b) => { const k = d.k; UI.mv[k] = !UI.mv[k]; b.classList.toggle('open', UI.mv[k]); const ls = b.nextElementSibling; if (ls) ls.classList.toggle('open', UI.mv[k]); },
+  'ui-pill': d => { UI.pill = +d.i; $screen.querySelectorAll('.tn-pills').forEach(p => p.querySelectorAll('span').forEach((x, j) => x.classList.toggle('on', j === UI.pill))); },
+});
+['go-list', 'sheet-ok', 'dep-now', 'mode-now'].forEach(k => {
+  const f = ACT[k];
+  ACT[k] = function () { _skelArm = k !== 'go-list' || S.screen === 'home'; try { return f.apply(this, arguments); } finally { _skelArm = false; } };
+});
+// 브라우저 뒤로 가기 → 앱 안 이전 화면. 첫 화면에서는 설문을 벗어나지 않고 제자리에 머문다.
+if (STUDY) {
+  try { history.replaceState({ base: 1 }, ''); history.pushState({ s: S.screen }, ''); } catch (e) {}
+  window.addEventListener('popstate', e => {
+    const st = e.state;
+    if (!st || st.base) { try { history.pushState({ s: S.screen }, ''); } catch (x) {} return; }
+    if (S.sheet || S.menu) { S.sheet = null; S.menu = false; try { history.pushState({ s: S.screen }, ''); } catch (x) {} render(); return; }
+    if (st.s && st.s !== S.screen) { _popping = true; try { go(st.s); } finally { _popping = false; } }
+  });
+}
 
 // ---------- 시작 ----------
 renderTT();
@@ -2260,6 +2393,7 @@ if (STUDY) {
       taps: m.taps, screens: m.screens, rechecks: m.rechecks,
       whyOpens: m.log.filter(x => x.indexOf('근거 펼침') >= 0).length,
       q: { type: S.q.type, time: S.q.time, kind: S.q.kind },
+      viewed: [...S.viewed], sel: S.sel,
       log: m.log.slice(0, 80)
     };
   };

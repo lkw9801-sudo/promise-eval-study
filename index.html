@@ -58,7 +58,24 @@ p{margin:0 0 12px}
 .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .scale button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 0;font:600 16px inherit;font-family:inherit;cursor:pointer}
 .scale button.on{background:var(--act);border-color:var(--act);color:#fff}
-.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:6px}
+.ends{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;font-size:12px;color:var(--ink3);margin-top:6px}
+.ends span:last-child{text-align:right}
+.ends span:nth-child(2){text-align:center}
+.scale.s7{grid-template-columns:repeat(7,1fr);gap:4px}
+.cf{display:flex;align-items:center;gap:12px}
+.cf input[type=range]{flex:1;height:34px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.cf input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#dde1e7}
+.cf input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#dde1e7}
+.cf input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--act);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.cf input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--act);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.cf input[type=range].untouched::-webkit-slider-thumb{opacity:0}
+.cf input[type=range].untouched::-moz-range-thumb{opacity:0}
+.cf output{min-width:46px;text-align:right;font:700 22px inherit;font-family:inherit;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cf output.na{color:var(--ink3);font-weight:500}
+.opt1{display:flex;flex-direction:column;gap:8px}
+.opt1 button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font:500 15px inherit;font-family:inherit;cursor:pointer}
+.opt1 button.on{border-color:var(--act);background:#eef4ff;color:#12388f;font-weight:700}
+.q .sub{margin:-4px 0 10px;font-size:13px;color:var(--ink3)}
 textarea,input[type=text],input[type=number],select.f{width:100%;font:16px inherit;font-family:inherit;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff}
 textarea{min-height:92px;resize:vertical}
 .pid{font:700 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;background:var(--actsoft);padding:8px 14px;border-radius:10px;display:inline-block}
@@ -75,7 +92,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261202b'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261202c'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -184,7 +201,7 @@ function render() {
 function rIntro() {
   $app.innerHTML = page(`
     <h1>길찾기 화면 평가</h1>
-    <p class="muted">홍익대학교 UX디자인 6조 · 약 10분</p>
+    <p class="muted">홍익대학교 UX디자인 6조 · 약 12분</p>
     <div class="card">
       <p>약속 시각에 맞춰 <b>몇 시에 출발해야 할지</b> 정하는 일을, 지도 앱 화면 <b>두 가지</b>로 직접 해 보고 느낌을 답하는 평가예요.</p>
       <ul class="list">
@@ -279,31 +296,74 @@ function rTask(s) {
   };
 }
 
+const ROUTE_OPTS = [['R1', '2호선 → 5호선 (충정로 환승)'], ['R2', '2호선 → 3호선 (을지로3가 환승)'], ['R3', '273번 버스 (환승 없음)'], ['none', '특정 경로 없이 정했어요']];
+const WHY_OPTS = [['fast', '가장 빨리 도착해서'], ['fewx', '환승이 적거나 없어서'], ['walk', '걷는 시간이 적어서'], ['slack', '시간 여유가 있어 보여서'], ['top', '목록 맨 위에 있어서'], ['usual', '평소 타던 노선이라서'], ['etc', '기타 (직접 입력)']];
 function rRate(s) {
   const key = 's' + s.n, rec = S.data.screens[key] || (S.data.screens[key] = { n: s.n, mode: s.mode, scn: s.scn });
-  rec.r = rec.r || {};
+  rec.r = rec.r || {}; rec.why = rec.why || [];
+  const seg = (k, max) => `<div class="scale${max === 7 ? ' s7' : ''}" data-k="${k}">${Array.from({ length: max }, (_, i) => i + 1).map(v => `<button data-v="${v}" class="${rec.r[k] === v ? 'on' : ''}">${v}</button>`).join('')}</div>`;
   $app.innerHTML = page(`
     <h2>방금 쓴 화면 ${s.n}에 대해 답해 주세요</h2>
-    <p class="muted">방금 직접 써 본 화면을 기준으로, 각 문장에 얼마나 동의하는지 골라 주세요.</p>
+    <p class="muted">방금 직접 써 본 화면을 기준으로 답해 주세요.</p>
+    <div class="q" id="q_q_seq"><p class="tx">방금 이 화면으로 출발 시각을 정하는 일은 얼마나 쉬웠거나 어려웠나요?</p>
+      ${seg('q_seq', 7)}
+      <div class="ends"><span>매우 어려웠다</span><span>보통이다</span><span>매우 쉬웠다</span></div></div>
+    <div class="q" id="q_conf0"><p class="tx">방금 정한 출발 시각이 맞다는 확신은 어느 정도인가요?</p>
+      <p class="sub">막대를 움직이거나 눌러서 골라 주세요.</p>
+      <div class="cf"><input type="range" id="cf" min="0" max="100" step="1" value="${rec.conf ?? 50}" class="${rec.conf == null ? 'untouched' : ''}"><output id="cfv" class="${rec.conf == null ? 'na' : ''}">${rec.conf == null ? '–' : rec.conf}</output></div>
+      <div class="ends"><span>전혀 확신 없다 (0)</span><span>반반이다 (50)</span><span>완전히 확신한다 (100)</span></div></div>
+    <div class="q" id="q_route"><p class="tx">출발 시각을 정할 때, 어떤 경로를 기준으로 했나요?</p>
+      <div class="opt1" id="routes">${ROUTE_OPTS.map(([v, t]) => `<button data-v="${v}" class="${rec.route === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+    <div class="q" id="q_rwhy" ${rec.route && rec.route !== 'none' ? '' : 'hidden'}><p class="tx">그 경로를 고른 이유는 무엇인가요?</p>
+      <p class="sub">해당하는 것을 모두 골라 주세요.</p>
+      <div class="chips" id="whys">${WHY_OPTS.map(([v, t]) => `<button class="chip ${rec.why.includes(v) ? 'on' : ''}" data-v="${v}">${t}</button>`).join('')}</div>
+      <input type="text" id="whyetc" maxlength="80" placeholder="기타 이유를 적어 주세요" style="margin-top:10px" ${rec.why.includes('etc') ? '' : 'hidden'} value="${(rec.whyEtc || '').replace(/"/g, '&quot;')}"></div>
+    <p class="muted" style="margin:18px 0 8px">아래 문장에 얼마나 동의하는지 골라 주세요.</p>
     ${ITEMS.map(([k, t]) => `<div class="q" id="q_${k}"><p class="tx">${t}</p>
-      <div class="scale" data-k="${k}">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${rec.r[k] === v ? 'on' : ''}">${v}</button>`).join('')}</div>
-      <div class="ends"><span>전혀 그렇지 않다</span><span>매우 그렇다</span></div></div>`).join('')}
+      ${seg(k, 5)}
+      <div class="ends"><span>전혀 그렇지 않다</span><span>보통이다</span><span>매우 그렇다</span></div></div>`).join('')}
     <div class="q"><p class="tx">이 화면에서 좋았거나 불편했던 점이 있다면 적어 주세요. (선택)</p>
       <textarea id="cm" placeholder="자유롭게 적어 주세요">${rec.comment || ''}</textarea></div>
     <p class="err" id="er" hidden>답하지 않은 문항이 있어요.</p>
     <button class="btn" id="next">${s.n < 2 ? '다음 화면으로' : '마지막 질문으로'}</button>`);
+  // 척도(5점·7점)
   document.querySelectorAll('.scale').forEach(sc => sc.querySelectorAll('button').forEach(b => b.onclick = () => {
     rec.r[sc.dataset.k] = +b.dataset.v; save();
     sc.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
     document.getElementById('q_' + sc.dataset.k).classList.remove('miss');
   }));
+  // 확신도 0~100
+  const cf = document.getElementById('cf'), cfv = document.getElementById('cfv');
+  const setCf = () => { rec.conf = +cf.value; cf.classList.remove('untouched'); cfv.classList.remove('na'); cfv.textContent = cf.value; document.getElementById('q_conf0').classList.remove('miss'); save(); };
+  cf.oninput = setCf; cf.onchange = setCf; cf.onpointerup = setCf; cf.onkeydown = () => setTimeout(setCf, 0);
+  // 선택한 경로·이유
+  document.querySelectorAll('#routes button').forEach(b => b.onclick = () => {
+    rec.route = b.dataset.v;
+    document.querySelectorAll('#routes button').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('q_route').classList.remove('miss');
+    document.getElementById('q_rwhy').hidden = rec.route === 'none';
+    if (rec.route === 'none') { rec.why = []; rec.whyEtc = ''; }
+    save();
+  });
+  document.querySelectorAll('#whys .chip').forEach(b => b.onclick = () => {
+    const v = b.dataset.v, i = rec.why.indexOf(v);
+    if (i >= 0) rec.why.splice(i, 1); else rec.why.push(v);
+    b.classList.toggle('on', rec.why.includes(v));
+    document.getElementById('whyetc').hidden = !rec.why.includes('etc');
+    document.getElementById('q_rwhy').classList.remove('miss'); save();
+  });
+  document.getElementById('whyetc').oninput = e => { rec.whyEtc = e.target.value; save(); };
   document.getElementById('cm').oninput = e => { rec.comment = e.target.value; save(); };
   document.getElementById('next').onclick = async () => {
     rec.comment = document.getElementById('cm').value.trim();
-    const miss = ITEMS.filter(([k]) => !rec.r[k]);
-    ITEMS.forEach(([k]) => document.getElementById('q_' + k).classList.toggle('miss', !rec.r[k]));
-    document.getElementById('er').hidden = !miss.length;
-    if (miss.length) { document.getElementById('q_' + miss[0][0]).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    rec.whyEtc = (document.getElementById('whyetc').value || '').trim();
+    const need = [];   // [요소 id, 누락 여부]
+    need.push(['q_q_seq', !rec.r.q_seq], ['q_conf0', rec.conf == null], ['q_route', !rec.route], ['q_rwhy', rec.route && rec.route !== 'none' && !rec.why.length]);
+    ITEMS.forEach(([k]) => need.push(['q_' + k, !rec.r[k]]));
+    need.forEach(([id, bad]) => document.getElementById(id).classList.toggle('miss', !!bad));
+    const first = need.find(x => x[1]);
+    document.getElementById('er').hidden = !first;
+    if (first) { document.getElementById(first[0]).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     send(key, rec); go(1);
   };
 }
@@ -375,6 +435,8 @@ function rDone() {
 
 init();
 render();
+// 뒤로 가기를 눌러도 설문에서 벗어나지 않게 한다 (앱 화면 안의 뒤로 가기는 앱 쪽에서 처리)
+try { history.pushState({ rn: 1 }, ''); window.addEventListener('popstate', () => { try { history.pushState({ rn: 1 }, ''); } catch (e) {} }); } catch (e) {}
 if (DRY) {   // 체험용: 어느 단계에서든 처음으로 / 이전 단계로
   const bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;display:flex;gap:4px;background:#111;color:#fff;border-radius:999px;padding:3px;font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
