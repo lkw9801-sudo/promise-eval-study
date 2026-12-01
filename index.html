@@ -109,7 +109,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261203i'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261203j'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -270,7 +270,7 @@ function rTask(s) {
   const hours = [12, 13, 14, 15], hl = h => (h === 12 ? '낮 12시' : '오후 ' + (h - 12) + '시'), sel = S.data.screens['s' + n] && S.data.screens['s' + n]._draft || {};
   $app.innerHTML = `
   <div class="task">
-    <div class="top"><b class="clk" id="clk">오후 12:50</b><span class="t">오늘 ${SCN[s.scn].time} 광화문 약속</span><button id="rv">상황 다시 보기</button></div>
+    <div class="top"><b class="clk" id="clk">오후 12:50</b><span class="t">${SCN[s.scn].time} 광화문 약속</span><button id="rv">상황 다시 보기</button></div>
     ${again ? `<div style="background:#eaf1ff;color:#1f4fb8;font-size:13px;padding:7px 12px">같은 상황에서 앱 화면이 <b>조금 바뀌었어요</b>. 이 화면을 써 보고 다시 한 번 정해 주세요.</div>` : ''}
     <div class="frame"><iframe id="fr" title="앱 화면" src="${CFG.PROTO}?study=1&mode=${s.mode}&n=${n}&p=${S.pid}&v=${CFG.BUILD}"></iframe></div>
     <div class="ans">
@@ -456,13 +456,16 @@ init();
 render();
 // 뒤로 가기를 눌러도 설문에서 벗어나지 않게 한다 (앱 화면 안의 뒤로 가기는 앱 쪽에서 처리)
 try { history.pushState({ rn: 1 }, ''); window.addEventListener('popstate', () => { try { history.pushState({ rn: 1 }, ''); } catch (e) {} }); } catch (e) {}
-if (DRY) {   // 체험용: 어느 단계에서든 처음으로 / 이전 단계로
-  const bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;display:flex;gap:4px;background:#111;color:#fff;border-radius:999px;padding:3px;font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
-  bar.innerHTML = '<button id="dbk" style="all:unset;cursor:pointer;padding:5px 9px;border-radius:999px;background:#333">← 이전</button><button id="drs" style="all:unset;cursor:pointer;padding:5px 9px;border-radius:999px;background:#1e64ff">처음으로</button>';
-  document.body.appendChild(bar);
-  document.getElementById('dbk').onclick = () => go(-1);
-  document.getElementById('drs').onclick = () => { try { localStorage.removeItem(LS); } catch (e) {} location.reload(); };
+if (DRY) {   // 체험용: 어느 단계에서든 처음으로 / 이전 단계로 (과업 화면에서는 아래 입력줄 옆에)
+  const bar = document.createElement('div'); bar.id = 'drybar';
+  bar.innerHTML = '<span class="lb">테스트용</span><button id="dbk">← 이전</button><button id="drs">처음으로</button>';
+  const st = document.createElement('style');
+  st.textContent = '#drybar{display:flex;align-items:center;gap:4px;background:#111;color:#fff;border-radius:999px;padding:3px;font-size:11px;box-shadow:0 2px 8px rgba(0,0,0,.3);z-index:99999}#drybar.fl{position:fixed;right:8px;bottom:8px}#drybar .lb{padding:0 6px;color:#ffd84d;font-weight:700}#drybar button{all:unset;cursor:pointer;padding:5px 9px;border-radius:999px;background:#333}#drybar #drs{background:#1e64ff}.task .ans #drybar{align-self:center;margin-top:-2px}';
+  document.head.appendChild(st);
+  bar.querySelector('#dbk').onclick = () => go(-1);
+  bar.querySelector('#drs').onclick = () => { try { localStorage.removeItem(LS); } catch (e) {} location.reload(); };
+  const place = () => { const slot = document.querySelector('.task .ans'); if (slot) { bar.classList.remove('fl'); slot.appendChild(bar); } else { bar.classList.add('fl'); document.body.appendChild(bar); } };
+  const _render = render; render = function () { _render(); place(); }; place();
 }
 </script>
 </body>
