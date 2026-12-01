@@ -106,7 +106,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261202s'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261202t'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -306,7 +306,8 @@ function truthOf(scn, ans) {
     return { need: t2s(need), latest: Object.fromEntries(Object.entries(L).map(([k, v]) => [k, t2s(v)])), best: t2s(best), bestMin: best, earlyBest: best - ans, okBest: ans <= best, latestMin: L };
   } catch (e) { return { error: String(e).slice(0, 80) }; }
 }
-const ROUTE_OPTS = [['R1', '2호선 → 5호선 (충정로 환승)'], ['R2', '2호선 → 3호선 (을지로3가 환승)'], ['R3', '273번 버스 (환승 없음)'], ['none', '특정 경로 없이 정했어요']];
+const ROUTE_OPTS = [['R1', '2호선 → 5호선 (충정로 환승)'], ['R2', '2호선 → 3호선 (을지로3가 환승)'], ['R3', '273번 버스 (환승 없음)'], ['none', '특정 경로 없이 정했어요'], ['unk', '기억나지 않아요']];
+const NOROUTE = v => v === 'none' || v === 'unk';
 const WHY_OPTS = [['fast', '가장 빨리 도착해서'], ['fewx', '환승이 적거나 없어서'], ['walk', '걷는 시간이 적어서'], ['slack', '시간 여유가 있어 보여서'], ['top', '목록 맨 위에 있어서'], ['usual', '평소 타던 노선이라서'], ['etc', '기타 (직접 입력)']];
 function rRate(s) {
   const key = 's' + s.n, rec = S.data.screens[key] || (S.data.screens[key] = { n: s.n, mode: s.mode, scn: s.scn });
@@ -324,7 +325,7 @@ function rRate(s) {
       <div class="ends"><span>전혀 확신 없다 (0)</span><span>반반이다 (50)</span><span>완전히 확신한다 (100)</span></div></div>
     <div class="q" id="q_route"><p class="tx">출발 시각을 정할 때, 어떤 경로를 기준으로 했나요?</p>
       <div class="opt1" id="routes">${ROUTE_OPTS.map(([v, t]) => `<button data-v="${v}" class="${rec.route === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>
-    <div class="q" id="q_rwhy" ${rec.route && rec.route !== 'none' ? '' : 'hidden'}><p class="tx">그 경로를 고른 이유는 무엇인가요?</p>
+    <div class="q" id="q_rwhy" ${rec.route && !NOROUTE(rec.route) ? '' : 'hidden'}><p class="tx">그 경로를 고른 이유는 무엇인가요?</p>
       <p class="sub">해당하는 것을 모두 골라 주세요.</p>
       <div class="chips" id="whys">${WHY_OPTS.map(([v, t]) => `<button class="chip ${rec.why.includes(v) ? 'on' : ''}" data-v="${v}">${t}</button>`).join('')}</div>
       <input type="text" id="whyetc" maxlength="80" placeholder="기타 이유를 적어 주세요" style="margin-top:10px" ${rec.why.includes('etc') ? '' : 'hidden'} value="${(rec.whyEtc || '').replace(/"/g, '&quot;')}"></div>
@@ -351,8 +352,8 @@ function rRate(s) {
     rec.route = b.dataset.v;
     document.querySelectorAll('#routes button').forEach(x => x.classList.toggle('on', x === b));
     document.getElementById('q_route').classList.remove('miss');
-    document.getElementById('q_rwhy').hidden = rec.route === 'none';
-    if (rec.route === 'none') { rec.why = []; rec.whyEtc = ''; }
+    document.getElementById('q_rwhy').hidden = NOROUTE(rec.route);
+    if (NOROUTE(rec.route)) { rec.why = []; rec.whyEtc = ''; }
     save();
   });
   document.querySelectorAll('#whys .chip').forEach(b => b.onclick = () => {
@@ -368,7 +369,7 @@ function rRate(s) {
     rec.comment = document.getElementById('cm').value.trim();
     rec.whyEtc = (document.getElementById('whyetc').value || '').trim();
     const need = [];   // [요소 id, 누락 여부]
-    need.push(['q_q_seq', !rec.r.q_seq], ['q_conf0', rec.conf == null], ['q_route', !rec.route], ['q_rwhy', rec.route && rec.route !== 'none' && !rec.why.length]);
+    need.push(['q_q_seq', !rec.r.q_seq], ['q_conf0', rec.conf == null], ['q_route', !rec.route], ['q_rwhy', rec.route && !NOROUTE(rec.route) && !rec.why.length]);
     ITEMS.forEach(([k]) => need.push(['q_' + k, !rec.r[k]]));
     need.forEach(([id, bad]) => document.getElementById(id).classList.toggle('miss', !!bad));
     const first = need.find(x => x[1]);
