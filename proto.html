@@ -542,9 +542,9 @@ html.study .stage{display:block!important;max-width:none!important;margin:0!impo
 html.study .phone-col{position:static!important;display:block!important;padding:0!important;margin:0!important}
 html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 /* ===== v1.1 인터랙션 레이어: 실제 지도 앱처럼 움직이게 (정보는 그대로) ===== */
-.map,.dmap{touch-action:none;cursor:grab}
+.map,.dmap{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 .map:active,.dmap:active{cursor:grabbing}
-.map svg,.dmap svg{will-change:transform;transform-origin:50% 50%}
+.map>svg,.dmap>svg{will-change:transform;transform-origin:50% 50%}
 .handle{position:relative;touch-action:none;cursor:grab}
 .handle::after{content:"";position:absolute;left:-70px;right:-70px;top:-12px;bottom:-12px}
 .nv-sheet{transition:box-shadow .2s}
@@ -2121,7 +2121,7 @@ const mapKey = () => S.screen === 'home' ? 'home' : S.screen === 'detail' ? 'd' 
 const mapEl = () => $screen.querySelector(S.screen === 'home' ? '.map' : '.dmap');
 function applyMT(anim) {
   const k = mapKey(), el = mapEl(); if (!k || !el) return;
-  const svg = el.querySelector('svg'); if (!svg) return;
+  const svg = el.querySelector(':scope > svg'); if (!svg) return;
   const t = UI.mt[k] || { x: 0, y: 0, k: 1 };
   scaleLabel(t.k);
   svg.style.transition = anim ? 'transform .32s cubic-bezier(.2,.8,.2,1)' : 'none';
@@ -2168,7 +2168,7 @@ $screen.addEventListener('pointermove', e => {
   if (!G) return;
   if (G.k === 'map') {
     if (PT.has(e.pointerId)) PT.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    const t = UI.mt[G.key], svg = G.el.querySelector('svg');
+    const t = UI.mt[G.key], svg = G.el.querySelector(':scope > svg');
     if (PT.size >= 2) {
       const [a, b] = [...PT.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
       if (!G.d0) { G.d0 = d; G.k0 = t.k; return; }
