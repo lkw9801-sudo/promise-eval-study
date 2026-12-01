@@ -2653,6 +2653,8 @@ if (STUDY) {
   S.m = { run: true, t0: performance.now(), t1: 0, taps: 0, screens: 0, rechecks: 0, log: [] };
   mlog('과업 시작 · 화면 ' + STUDY.mode);
   render();
+  // 채점 기준: 도착해야 하는 시각(분)에 맞춰 경로별로 가장 늦게 나가도 되는 출발 시각
+  window.studyTruth = function (deadline) { const o = {}; Object.keys(ROUTES).forEach(id => { o[id] = latest(ROUTES[id], deadline, NORMAL()); }); return o; };
   window.studySnapshot = function () {
     const m = S.m;
     return {

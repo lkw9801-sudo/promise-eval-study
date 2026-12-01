@@ -102,7 +102,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261202k'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261202l'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -302,11 +302,20 @@ function rTask(s) {
     let snap = null;
     try { snap = document.getElementById('fr').contentWindow.studySnapshot(); } catch (e) { snap = { error: String(e).slice(0, 80) }; }
     const ans = (+hh.value) * 60 + (+mm.value);
-    S.data.screens['s' + n] = { n, mode: s.mode, scn: s.scn, ansMin: ans, ans: `${hh.value}:${String(mm.value).padStart(2, '0')}`, runnerMs: ms, app: snap };
+    S.data.screens['s' + n] = { n, mode: s.mode, scn: s.scn, ansMin: ans, ans: `${hh.value}:${String(mm.value).padStart(2, '0')}`, runnerMs: ms, app: snap, truth: truthOf(s.scn, ans) };
     save(); go(1);
   };
 }
 
+// 채점 기준(참여자에게는 보이지 않음): 약속 10분 전 도착을 위한 경로별 '가장 늦은 출발' 시각과 입력값의 차이
+const t2s = m => m == null ? null : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+function truthOf(scn, ans) {
+  try {
+    const need = SCN[scn].min - 10, L = document.getElementById('fr').contentWindow.studyTruth(need);
+    const best = Math.max(...Object.values(L).filter(v => v != null));
+    return { need: t2s(need), latest: Object.fromEntries(Object.entries(L).map(([k, v]) => [k, t2s(v)])), best: t2s(best), bestMin: best, earlyBest: best - ans, okBest: ans <= best, latestMin: L };
+  } catch (e) { return { error: String(e).slice(0, 80) }; }
+}
 const ROUTE_OPTS = [['R1', '2호선 → 5호선 (충정로 환승)'], ['R2', '2호선 → 3호선 (을지로3가 환승)'], ['R3', '273번 버스 (환승 없음)'], ['none', '특정 경로 없이 정했어요']];
 const WHY_OPTS = [['fast', '가장 빨리 도착해서'], ['fewx', '환승이 적거나 없어서'], ['walk', '걷는 시간이 적어서'], ['slack', '시간 여유가 있어 보여서'], ['top', '목록 맨 위에 있어서'], ['usual', '평소 타던 노선이라서'], ['etc', '기타 (직접 입력)']];
 function rRate(s) {
@@ -375,6 +384,9 @@ function rRate(s) {
     const first = need.find(x => x[1]);
     document.getElementById('er').hidden = !first;
     if (first) { document.getElementById(first[0]).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const tr = rec.truth;
+    if (tr && tr.latestMin && rec.route && tr.latestMin[rec.route] != null) { tr.earlyRoute = tr.latestMin[rec.route] - rec.ansMin; tr.okRoute = rec.ansMin <= tr.latestMin[rec.route]; }
+    else if (tr) { delete tr.earlyRoute; delete tr.okRoute; }
     send(key, rec); go(1);
   };
 }
