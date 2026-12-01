@@ -33,6 +33,7 @@ p{margin:0 0 12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:500 15px inherit;font-family:inherit;cursor:pointer}
 .chip.on{background:var(--actsoft);border-color:var(--act);color:var(--act);font-weight:600}
+.sl{margin:6px 0 0;padding-left:18px;line-height:1.6}.sl li{margin:2px 0}
 .scn{background:#fffbea;border:1px solid #f0dc8a;border-radius:14px;padding:14px 16px;margin:0 0 14px}
 .scn b{font-weight:700}
 .list{margin:0 0 12px;padding-left:20px}
@@ -105,7 +106,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261202o'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261202p'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -197,7 +198,10 @@ function bar() {
 }
 function page(inner) { return bar() + `<div class="wrap">${inner}</div>`; }
 function scnText(scn) {
-  return `<div class="scn"><b>상황</b><br>토요일 <b>${SCN[scn].label}</b>에 <b>경복궁 광화문(정문)</b>에서 약속이 있어요. 지금은 낮 12시 50분이고 <b>홍대입구역</b>에 있어요. <b>약속보다 10분 일찍</b> 도착하고 싶어요.</div>`;
+  return `<div class="scn"><b>상황</b><ul class="sl">
+    <li>지금 <b>낮 12시 50분</b>, <b>홍대입구역</b>에 있어요.</li>
+    <li>토요일 <b>${SCN[scn].label}</b>, <b>경복궁 광화문(정문)</b>에서 약속이 있어요.</li>
+    <li>약속보다 <b>10분 일찍</b> 도착하고 싶어요.</li></ul></div>`;
 }
 
 function render() {
@@ -244,31 +248,17 @@ function rProfile() {
 }
 
 function howTo(mode) {
-  return mode === 'B'
-    ? `<div class="card" style="background:#eef4ff;border-color:#c9dbff"><p><b>이 앱의 새 기능 · 도착 시각 지정</b></p>
-      <ol class="list"><li>경로 목록 위의 <b>‘도착 시각 지정’</b>을 눌러요.</li>
-      <li>열리는 창에서 <b>도착 시각</b>을 <b>+1분·+10분</b> 같은 버튼으로 맞추고, <b>몇 분 일찍 도착하고 싶은지</b> 골라요. 그다음 <b>‘출발 시각 보기’</b>를 눌러요.</li>
-      <li>맨 위 경로에 나오는 <b>‘권장 출발’</b> 시각이 나서야 하는 시각이에요. 왜 그 시각인지 <b>근거</b>도 함께 나와요. 확인하고 입력해요.</li></ol>
-      <p class="muted" style="margin:6px 0 0"><b>이렇게 눌러 볼 수 있어요</b><br>· 경로 카드나 <b>‘약속 탑승권 보기’</b>: 눌러서 상세 화면으로<br>· 상세 화면에서 <b>위아래로 밀기</b>: 정거장·환승 정보 보기<br>· 왼쪽 위 <b>← 버튼</b>: 목록으로 돌아가기</p></div>`
-    : `<div class="card" style="background:#f6f7f9"><p><b>이 앱은 평소 쓰던 지도 앱과 같아요</b></p>
-      <ol class="list"><li>경로 목록에서 가는 방법을 살펴봐요.</li>
-      <li>목록 위의 <b>‘오늘 ○○:○○ 출발’</b>을 누르면 출발 시각을 바꿀 수 있어요. <b>+1분·+10분</b> 같은 버튼으로 바꿔 가며 몇 시에 도착하는지 확인해요.</li>
-      <li>약속에 맞는 출발 시각을 직접 정해 입력해요.</li></ol>
-      <p class="muted" style="margin:6px 0 0"><b>이렇게 눌러 볼 수 있어요</b><br>· 경로 카드나 <b>‘경로 자세히 보기’</b>: 눌러서 상세 화면으로<br>· 상세 화면에서 <b>위아래로 밀기</b>: 정거장·환승 정보 보기<br>· 왼쪽 위 <b>← 버튼</b>: 목록으로 돌아가기</p></div>`;
+  const first = mode === 'B'
+    ? '<b>‘도착 시각 지정’</b>을 누르면 도착 시각을 정할 수 있어요.'
+    : '<b>‘오늘 ○○ 출발’</b>을 누르면 출발 시각을 바꿀 수 있어요.';
+  return `<div class="card"><p><b>이 화면 사용법</b></p><ul class="sl"><li>${first}</li><li>경로를 누르면 자세한 정보가 나와요.</li></ul></div>`;
 }
 function rBrief(s) {
   $app.innerHTML = page(`
     <h2>이제 앱을 직접 써 볼게요</h2>
     ${scnText(s.scn)}
     ${howTo(s.mode)}
-    <div class="card">
-      <p><b>할 일</b></p>
-      <ol class="list">
-        <li>대중교통으로 가려고 해요. 앱을 <b>직접 눌러 보면서</b> 가는 방법을 찾아 보세요.</li>
-        <li><b>몇 시에 홍대입구역을 나서야 하는지</b> 정해서, 화면 아래에 입력하고 ‘정했어요’를 눌러 주세요.</li>
-      </ol>
-      <p class="muted" style="margin:0">앱 화면 안의 버튼은 모두 눌러 봐도 돼요. 상황은 ‘상황 다시 보기’ 버튼으로 언제든 볼 수 있어요.</p>
-    </div>
+    <div class="card"><p><b>할 일</b></p><p style="margin:0">앱으로 경로를 살펴보고, <b>몇 시에 출발할지</b> 정해 화면 아래에 입력해 주세요.</p></div>
     <button class="btn" id="go">앱 열기</button>`);
   document.getElementById('go').onclick = () => go(1);
 }
