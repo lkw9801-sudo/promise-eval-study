@@ -1199,7 +1199,7 @@ function mapSVG(opts) {
   ROADS.forEach(r => { s += `<path d="${roadD(r)}" fill="none" stroke="var(--road-edge)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`; });
   ROADS.forEach(r => { s += `<path d="${roadD(r)}" fill="none" stroke="var(--road)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`; });
   AREAS.forEach(a => { const [x, y] = pj(a.at); s += `<text x="${x}" y="${y}" font-size="8" text-anchor="middle" fill="var(--label)" font-family="var(--f-app)">${a.name}</text>`; });
-  s += MAPDECO.poi;
+  s += MAPDECO.poi + NETSVG.lines;
   const draw = (rid, strong) => {
     const r = ROUTES[rid];
     r.legs.forEach(l => {
@@ -1211,11 +1211,9 @@ function mapSVG(opts) {
   };
   if (showAll) { ['R3', 'R2', 'R1'].forEach(id => draw(id, false)); }
   if (routeId) draw(routeId, true);
-  const pts = new Set();
-  (routeId ? ROUTES[routeId].legs : showAll ? Object.values(ROUTES).flatMap(r => r.legs) : []).forEach(l => l.t === 'ride' && !LINES[l.line].bus && l.geo.forEach(g => pts.add(g)));
-  pts.forEach(n => { const [x, y] = pj(P[n]); s += `<circle cx="${x}" cy="${y}" r="2.6" fill="var(--app)" stroke="var(--app-ink-2)" stroke-width="1.2"/>`; if (LABELS[n]) s += `<text x="${x + 4}" y="${y - 4}" font-size="7.5" fill="var(--app-ink-2)" font-family="var(--f-app)">${LABELS[n]}</text>`; });
+  s += NETSVG.stations;
   const pin = (n, c, t) => { const [x, y] = pj(P[n]); return `<g transform="translate(${x} ${y})"><path d="M0 0 C-5 -7 -8 -10 -8 -14 A8 8 0 1 1 8 -14 C8 -10 5 -7 0 0Z" fill="${c}"/><circle cy="-14" r="3.2" fill="var(--app)"/><text y="-25" font-size="8.5" font-weight="700" text-anchor="middle" fill="var(--app-ink)" font-family="var(--f-app)" paint-order="stroke" stroke="var(--land)" stroke-width="3">${t}</text></g>`; };
-  s += pin('hongdae', 'var(--act)', '홍대입구역') + pin('gate', 'var(--bad)', '광화문');
+  if (routeId) s += pin('hongdae', 'var(--act)', '홍대입구역') + pin('gate', 'var(--bad)', '광화문');
   if (routeId && !showAll) s += lineTags(routeId);
   if (me) { const [mx, my] = pj(P['hongdae']); s += `<g transform="translate(${mx + 15} ${my + 9})"><circle class="me-ring" r="9"/><circle class="me-dot" r="5.5"/></g>`; }
   return s + '</svg>';
@@ -1609,7 +1607,7 @@ function homeRecentHTML() {
 function nvHome() {
   const chips = HCHIPS.map(([c, col, g], i) => `<span data-act="ui-chip" data-i="${i}" class="${UI.chip === i ? 'on' : ''}"><i style="--c:${col}">${g}</i>${c}</span>`).join('');
   const fab = (i, ic) => `<span data-act="ui-fab" data-i="${i}" class="${UI.fab[i] ? 'on' : ''}">${ic}</span>`;
-  return `<div class="map">${mapSVG({ viewBox: '15 -130 380 420', align: 'xMidYMin', showAll: true, me: true })}</div>
+  return `<div class="map">${mapSVG({ viewBox: '15 -130 380 420', align: 'xMidYMin', showAll: false, me: true })}</div>
   <button class="nv-search" data-act="ui-search"><span class="nv-n">N</span><span class="ph">네이버지도 검색</span><span class="sc">${HX.scan}</span></button>
   <div class="nv-wx" data-act="ui-wx">${HX.cloud}<b class="num">12°</b><small>좋음</small></div>
   <button class="nv-go rbtn" data-act="go-list" aria-label="길찾기">${NV.turn}</button>
@@ -2534,6 +2532,44 @@ if (STUDY) {
 }
 
 
+// ---------- 지하철 노선망(네이버지도식: 가는 노선색 선 + 역 표시 + 환승역 알약) ----------
+const NETC = { L1: '#0052A4', L2: '#00A84D', L3: '#EF7C1C', L4: '#00A2D1', L5: '#996CAC', L6: '#CD7C2F', GJ: '#77C4A3', AR: '#0090D2' };
+const NETS = {
+  hapjeong: [37.5495, 126.9140, '합정'], hongdae: [37.5572, 126.9245, '홍대입구'], sinchon: [37.5552, 126.9368, '신촌'], ewha: [37.5567, 126.9463, '이대'],
+  ahyeon: [37.5574, 126.9559, '아현'], chung: [37.5599, 126.9636, '충정로'], cityhall: [37.5658, 126.9772, '시청'], euljiro1: [37.5660, 126.9826, '을지로입구'],
+  euljiro3: [37.5664, 126.9910, '을지로3가'], seodaemun: [37.5658, 126.9668, '서대문'], gwangStn: [37.5711, 126.9767, '광화문'], jongno3: [37.5715, 126.9917, '종로3가'],
+  anguk: [37.5765, 126.9855, '안국'], gyeongStn: [37.5757, 126.9733, '경복궁'], dongnimmun: [37.5747, 126.9578, '독립문'], muakjae: [37.5826, 126.9502, '무악재'],
+  jonggak: [37.5702, 126.9831, '종각'], seoulStn: [37.5547, 126.9707, '서울'], gongdeok: [37.5435, 126.9515, '공덕'], aeogae: [37.5534, 126.9567, '애오개'],
+  mapo: [37.5396, 126.9460, '마포'], seogang: [37.5519, 126.9354, '서강대'], sangsu: [37.5478, 126.9228, '상수'], gwangheung: [37.5474, 126.9317, '광흥창'],
+  daeheung: [37.5476, 126.9425, '대흥'], hyochang: [37.5393, 126.9615, '효창공원앞'], sookdae: [37.5446, 126.9721, '숙대입구'], hoehyeon: [37.5588, 126.9786, '회현'],
+  myeongdong: [37.5609, 126.9862, '명동'], gajwa: [37.5684, 126.9152, '가좌'], sinchonGJ: [37.5598, 126.9425, '신촌'],
+};
+const NETL = [
+  ['L2', [[37.5480, 126.9000], 'hapjeong', 'hongdae', 'sinchon', 'ewha', 'ahyeon', 'chung', 'cityhall', 'euljiro1', 'euljiro3', [37.5662, 127.0150]]],
+  ['L5', [[37.5300, 126.9380], 'mapo', 'gongdeok', 'aeogae', 'chung', 'seodaemun', 'gwangStn', 'jongno3', [37.5712, 127.0150]]],
+  ['L3', [[37.6000, 126.9420], 'muakjae', 'dongnimmun', 'gyeongStn', 'anguk', 'jongno3', 'euljiro3', [37.5500, 126.9960]]],
+  ['L1', [[37.5300, 126.9660], 'seoulStn', 'cityhall', 'jonggak', 'jongno3', [37.5725, 127.0150]]],
+  ['L4', [[37.5300, 126.9740], 'sookdae', 'seoulStn', 'hoehyeon', 'myeongdong', [37.5620, 127.0100]]],
+  ['L6', [[37.5560, 126.9020], 'hapjeong', 'sangsu', 'gwangheung', 'daeheung', 'gongdeok', 'hyochang', [37.5340, 126.9800]]],
+  ['GJ', [[37.5800, 126.9000], 'gajwa', 'hongdae', 'seogang', 'gongdeok', 'hyochang', [37.5280, 126.9660]]],
+  ['GJ', ['gajwa', 'sinchonGJ', 'seoulStn']],
+  ['AR', [[37.5700, 126.9000], 'hongdae', 'gongdeok', 'seoulStn']],
+];
+const NETSVG = (() => {
+  const xy = p => typeof p === 'string' ? pj(NETS[p]) : pj(p);
+  const lines = NETL.map(([k, ps]) => `<path d="${ps.map((p, i) => { const [x, y] = xy(p); return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }).join(' ')}" fill="none" stroke="${NETC[k]}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`).join('');
+  const at = {};
+  NETL.forEach(([k, ps]) => ps.forEach(p => { if (typeof p === 'string') (at[p] = at[p] || []).includes(k) || at[p].push(k); }));
+  let st = '';
+  Object.entries(at).forEach(([n, ks]) => {
+    const [x, y] = xy(n), nm = NETS[n][2] + '역';
+    if (ks.length === 1) st += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3" fill="#fff" stroke="${NETC[ks[0]]}" stroke-width="1.3"/>`;
+    else { const w = ks.length * 4.4 + 2.6; st += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="${(-w / 2).toFixed(1)}" y="-3.2" width="${w.toFixed(1)}" height="6.4" rx="3.2" fill="#fff" stroke="#6b7078" stroke-width=".6"/>${ks.map((k, i) => `<circle cx="${(-w / 2 + 3.5 + i * 4.4).toFixed(1)}" cy="0" r="1.7" fill="${NETC[k]}"/>`).join('')}</g>`; }
+    st += `<text x="${x.toFixed(1)}" y="${(y + 10).toFixed(1)}" font-size="6.6" font-weight="600" text-anchor="middle" fill="#2c2f34" font-family="var(--f-app)" paint-order="stroke" stroke="var(--land)" stroke-width="2.2">${nm}</text>`;
+  });
+  return { lines, stations: st };
+})();
+
 // ---------- v1.3 네이버지도 디테일 (판단에 쓰는 경로 정보는 바꾸지 않는 장식·더미) ----------
 const HX = {
   scan: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/></svg>',
@@ -2575,7 +2611,7 @@ const MAPDECO = (() => {
     for (let k = 0; k < 5; k++) {
       const c = CAT[Math.floor(rnd() * rnd() * CAT.length)], nm = c[1][Math.floor(rnd() * c[1].length)];
       const ang = rnd() * Math.PI * 2, rad = 16 + rnd() * 24, x = cx + Math.cos(ang) * rad * 1.3, y = cy + Math.sin(ang) * rad;
-      if (Object.keys(LABELS).some(n => { const [sx, sy] = pj(P[n]); return Math.abs(sx - x) < 26 && Math.abs(sy - y) < 9; })) continue;
+      if (Object.values(NETS).some(q => { const [sx, sy] = pj(q); return Math.abs(sx - x) < 26 && Math.abs(sy - y) < 9; })) continue;
       poi += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="3.4" fill="${c[0]}" stroke="#fff" stroke-width="1"/><circle r="1.1" fill="#fff"/>` +
         (rnd() < .6 ? `<text x="5" y="2.2" font-size="5.6" fill="var(--label)" font-family="var(--f-app)" paint-order="stroke" stroke="var(--land)" stroke-width="1.8">${nm}</text>` : '') + '</g>';
     }
