@@ -631,6 +631,7 @@ html.study .phone{width:100vw!important;height:100vh!important;height:100dvh!imp
 .dsheet>.handle::after{left:0;right:0;top:-4px;bottom:-4px}
 @media (prefers-reduced-motion:reduce){.me-ring,.sk-card i{animation:none}}
 
+.cf-r{display:flex;align-items:baseline;gap:6px;margin-left:auto}.cf-r small{font-size:11px;color:var(--app-ink-3);font-weight:500;white-space:nowrap}
 /* v1.3 네이버지도 디테일 */
 :root{--bldg:rgba(120,105,85,.09)}
 .nv-search{gap:10px;padding:0 12px 0 14px}
@@ -1243,7 +1244,7 @@ function plans() {
 }
 function leaveForTrip() {
   if (S.q.type === 'depart') return S.q.time;
-  return Math.ceil((S.cond === 'C' ? S.now : S.snap.time) - 1e-9);
+  return Math.ceil(((S.cond === 'C' || STUDY) ? S.now : S.snap.time) - 1e-9);   // 연구용: A·B 모두 현재 시각 기준
 }
 function trips() {
   const L = leaveForTrip(), inc = effInc(), out = {};
@@ -1743,8 +1744,7 @@ function confHTML(p) {
   const tag = m ? (m.arrive > p.target
     ? `<span class="pw-t warn">${what}를 놓치면 ${fmt(m.arrive)} 도착 (${m.arrive - p.target}분 지각)</span>`
     : `<span class="pw-t ok">${what}를 놓쳐도 ${fmt(m.arrive)} 도착</span>`) : '';
-  return `<div class="dt-conf"><div class="cf-main"><span class="cf-l">${at.txt} 도착</span><b class="cf-v num">${pct == null ? '-' : pct + '%'}</b></div>
-    <div class="cf-s">최근 도착 기록 기준 확률이에요</div>${tag}</div>`;
+  return `<div class="dt-conf"><div class="cf-main"><span class="cf-l">${at.txt} 도착</span><span class="cf-r"><small>최근 도착 기록 기준</small><b class="cf-v num">${pct == null ? '-' : pct + '%'}</b></span></div>${tag}</div>`;
 }
 function xferCard(p, i) {
   const rec = p.rec, st = rec.steps, s = st[i], prev = st[i - 1], nx = st[i + 1];
@@ -2132,10 +2132,11 @@ function renderLiveInfo() {
 
 // ---------- 시계 ----------
 let last = performance.now(), lastMin = Math.floor(S.now);
+const _dragging = () => !!(typeof G !== 'undefined' && G);
 function tickWork() {
   checkAlarms();
   // '지금 출발' 결과는 분이 바뀔 때마다 다시 계산
-  if (Math.floor(S.now) !== lastMin) { lastMin = Math.floor(S.now); if (S.cond === 'C' && S.q.type === 'now' && S.screen !== 'home') { render(); return; } }
+  if (Math.floor(S.now) !== lastMin) { lastMin = Math.floor(S.now); if (S.q.type === 'now' && S.screen !== 'home' && !S.sheet && !_dragging()) { render(); return; } }
   renderLive(); renderConsoleLive();
 }
 setInterval(() => {
@@ -2647,7 +2648,7 @@ Object.assign(ACT, {
 // ---------- 시작 ----------
 renderTT();
 if (STUDY) {
-  S.speed = 0;
+  S.speed = 1;   // 연구용: 과업 시작(낮 12:50)부터 실제 시간처럼 흐름
   resetApp(STUDY.mode === 'A' ? 'A' : 'C');
   S.evid = STUDY.mode !== 'A';   // 개선안(B)은 근거를 처음부터 펼쳐서 보여 줌
   S.m = { run: true, t0: performance.now(), t1: 0, taps: 0, screens: 0, rechecks: 0, log: [] };
