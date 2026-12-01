@@ -974,7 +974,7 @@ const KINDS = {
   first: { label: '처음 가는 곳', min: 15 },
   exam: { label: '면접·시험', min: 30 },
 };
-if (STUDY) { for (const k of Object.keys(KINDS)) delete KINDS[k]; KINDS.m5 = { label: '', min: 5 }; KINDS.m10 = { label: '', min: 10 }; KINDS.m15 = { label: '', min: 15 }; KINDS.m30 = { label: '', min: 30 }; }   // 연구용: 일찍 도착 분 선택
+if (STUDY) { for (const k of Object.keys(KINDS)) delete KINDS[k]; KINDS.m5 = { label: '', min: 5 }; KINDS.m10 = { label: '', min: 10 }; KINDS.m15 = { label: '', min: 15 }; KINDS.m30 = { label: '', min: 30 }; KINDS.m0 = { label: '', min: 0, none: true }; }   // 연구용: 일찍 도착 분 선택
 
 let RUNSRC = null; // 실시간 모드에서는 서울시 API로 만든 운행 기록으로 바뀐다
 const curRuns = () => RUNSRC || RUNS;
@@ -1558,7 +1558,7 @@ function overlayHTML() {
   h += `<div id="toastBox"></div>`;
   return h;
 }
-function kindTxt() { const k = KINDS[S.q.kind]; return STUDY ? `${k.min}분 일찍` : `${k.label}, ${k.min}분 일찍`; }
+function kindTxt() { const k = KINDS[S.q.kind]; return STUDY ? (k.min ? `${k.min}분 일찍` : '약속 시각에 맞춰') : `${k.label}, ${k.min}분 일찍`; }
 function stepper() {
   return `<div class="steps"><button data-act="tstep" data-v="-60">-1시간</button><button data-act="tstep" data-v="-10">-10분</button><button data-act="tstep" data-v="-1">-1분</button><button data-act="tstep" data-v="1">+1분</button><button data-act="tstep" data-v="10">+10분</button><button data-act="tstep" data-v="60">+1시간</button></div>`;
 }
@@ -1574,10 +1574,10 @@ function sheetHTML() {
     <button class="ok" data-act="sheet-ok">완료</button></div>`;
   return `<div class="sheet ns"><div class="ns-h"><h3>도착 시각 설정</h3><button class="ns-x" data-act="close-sheet" aria-label="닫기">${NV.close}</button></div>
     ${wheelHTML(d.time)}
-    ${STUDY ? `<p class="hint" style="font-weight:700;color:${S.kindMiss ? '#d93025' : '#222'};font-size:14px;margin-top:14px">몇 분 일찍 도착하고 싶나요?${S.kindMiss ? ' <span style="font-weight:500">— 하나를 골라 주세요</span>' : ''}</p>
-    <div class="kinds">${Object.entries(KINDS).map(([key, k]) => `<button class="${d.kind === key ? 'on' : ''}" data-act="kind" data-k="${key}"><b>${k.min}분</b></button>`).join('')}</div>` : `<p class="hint">어떤 일정인가요? 일정에 맞춰 일찍 도착하도록 계산해요.</p>
+    ${STUDY ? `<p class="hint" style="font-weight:700;color:#222;font-size:14px;margin-top:14px">몇 분 일찍 도착하고 싶나요? <span style="font-weight:500;color:var(--app-ink-3)">(선택)</span></p>
+    <div class="kinds">${Object.entries(KINDS).filter(([, k]) => !k.none).map(([key, k]) => `<button class="${d.kind === key ? 'on' : ''}" data-act="kind" data-k="${key}"><b>${k.min}분</b></button>`).join('')}</div>` : `<p class="hint">어떤 일정인가요? 일정에 맞춰 일찍 도착하도록 계산해요.</p>
     <div class="kinds">${Object.entries(KINDS).map(([key, k]) => `<button class="${d.kind === key ? 'on' : ''}" data-act="kind" data-k="${key}"><b>${k.label}</b><small>${k.min}분 일찍 도착</small></button>`).join('')}</div>`}
-    <button class="ok" data-act="sheet-ok"${STUDY && !d.kind ? ' style="opacity:.45"' : ''}>출발 시각 보기</button></div>`;
+    <button class="ok" data-act="sheet-ok">출발 시각 보기</button></div>`;
 }
 function bannerHTML(n) {
   return `<button class="bn" data-act="bn" data-id="${n.id}"><span class="appico">${ICON.bell}</span><span class="bt"><span class="meta"><span>지도</span><span class="num">${fmt(n.time)}</span></span><b>${n.title}</b><span>${n.body}</span>${n.action ? `<em>${n.action.label}</em>` : ''}</span></button>`;
@@ -1740,7 +1740,7 @@ function nvCardC(p, top) {
   return `<div class="nv-card">
     <div class="nv-cap">권장 출발${top ? ' <span class="tag">추천</span>' : ''} <span data-live="status" data-r="${id}"></span></div>
     <div class="top"><div class="nv-big">${fmt(p.recL)}</div></div>
-    <div class="nv-line2">${arrTxt(p).txt} 도착 <b class="pct">${pctOf(p) ?? ''}%</b> · 약속 ${arrTxt(p).early} 전</div><div class="nv-line3">${FARE[id]} · 환승 ${p.rec.xfers}회 · 도보 ${p.rec.walk}분</div>
+    <div class="nv-line2">${arrTxt(p).txt} 도착 <b class="pct">${pctOf(p) ?? ''}%</b> · ${earlyTxt(p)}</div><div class="nv-line3">${FARE[id]} · 환승 ${p.rec.xfers}회 · 도보 ${p.rec.walk}분</div>
     ${S.evid ? `<div class="nv-why">${shortWhy(p.rec)}</div>` : ''}
     ${nvBar(p.rec)}${nvSteps(p.rec, false)}
     <button class="nv-btn" data-act="open" data-r="${id}">경로 자세히 보기</button></div>`;
@@ -1757,6 +1757,7 @@ function nvTrip(id, sim, tag, live) {
 // ---------- v0.9 경로 상세 (지도앱 상세 화면 구조) ----------
 const PCT = { R1: 94, R2: 93, R3: 91 };   // 예시 기록의 도착 확률(연구용 고정값)
 function pctOf(p) { return p && p.route ? PCT[p.route.id] ?? null : null; }
+function earlyTxt(p) { const e = p.target - arrTxt(p).hi; return e > 0 ? `약속 ${e}분 전` : e === 0 ? '약속 시각 도착' : `약속보다 최대 ${-e}분 늦을 수 있어요`; }
 function arrTxt(p) {
   const st = statOf(p.route.id, p.recL), a = p.rec.arrive;
   const hi = st ? Math.ceil(a + Math.max(0, st.err_p90)) : Math.ceil(a);
@@ -1805,7 +1806,7 @@ function nvDetail() {
   const evid = arrC && S.evid, st = sim.steps;
   const head = arrC
     ? `<div class="dt-lab">권장 출발</div><div class="dt-big"><span class="num">${fmt(p.recL)}</span><small>출발</small></div>
-       <div class="dt-sub"><b>${arrTxt(p).txt}</b> 도착<span class="sep">|</span>약속 ${arrTxt(p).early} 전</div><div class="dt-sub2">${FARE[id]}</div>`
+       <div class="dt-sub"><b>${arrTxt(p).txt}</b> 도착<span class="sep">|</span>${earlyTxt(p)}</div><div class="dt-sub2">${FARE[id]}</div>`
     : `<div class="dt-lab2">${dtTag(id)}</div><div class="dt-big"><span class="num">${sim.arrive - sim.leave}</span><small>분</small></div><div class="dt-sub">${apm(sim.leave)} - ${apm(sim.arrive)}<span class="sep">|</span>${FARE[id]}</div>`;
   const rail = (kind, color) => kind === 'dot' ? `<span class="tn-line dot"></span>` : kind === 'none' ? '' : `<span class="tn-line" style="--c:${color}"></span>`;
   const icRide = L => `<span class="tn-ic" style="--c:${L.color}">${sm(ICON.transit, 16)}</span>`;
@@ -1948,7 +1949,7 @@ const ACT = {
   'b-time': () => { S.menu = false; S.draft = { type: S.q.type === 'arrive' ? 'arrive' : 'depart', time: S.q.time ?? defaultTarget() }; S.sheet = 'b'; render(); },
   'b-type': d => { S.draft.type = d.v; render(); },
   'mode-now': () => { if (S.q.type !== 'now') { S.q = { ...S.q, type: 'now' }; render(); } },
-  'mode-arrive': () => { S.draft = { time: S.q.time ?? defaultTarget(), kind: (STUDY && S.q.type !== 'arrive') ? null : S.q.kind }; S.kindMiss = false; S.sheet = 'arr'; render(); },
+  'mode-arrive': () => { S.draft = { time: S.q.time ?? defaultTarget(), kind: (STUDY && (S.q.type !== 'arrive' || S.q.kind === 'm0')) ? null : S.q.kind }; S.kindMiss = false; S.sheet = 'arr'; render(); },
   'open-sheet': d => {
     if (d.s === 'dep') S.draft = { time: S.q.type === 'depart' ? S.q.time : Math.ceil(S.now / 5) * 5 };
     else S.draft = { time: S.q.time ?? defaultTarget(), kind: (STUDY && S.q.type !== 'arrive') ? null : S.q.kind };
@@ -1959,7 +1960,7 @@ const ACT = {
   'kind': d => { S.draft.kind = S.draft.kind === d.k ? null : d.k; S.kindMiss = false; render(); },   // 다시 누르면 선택 취소
   'dep-now': () => { S.sheet = null; S.q = { ...S.q, type: 'now', time: null }; snapNow(); recheck('출발 시간 다시 설정'); render(); },
   'sheet-ok': () => {
-    if (STUDY && S.sheet === 'arr' && !S.draft.kind) { S.kindMiss = true; render(); return; }
+    if (STUDY && S.sheet === 'arr' && !S.draft.kind) S.draft.kind = 'm0';   // 고르지 않으면 약속 시각에 딱 맞춰 계산
     const was = S.searchedOnce;
     if (S.sheet === 'dep') S.q = { ...S.q, type: 'depart', time: S.draft.time };
     else if (S.sheet === 'b') S.q = { ...S.q, type: S.draft.type, time: S.draft.time };
