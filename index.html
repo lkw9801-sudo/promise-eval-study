@@ -50,6 +50,15 @@ p{margin:0 0 12px}
 .task .ans label{font-size:13px;color:var(--ink2);white-space:nowrap}
 .task select{font:600 16px inherit;font-family:inherit;padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .task .ans .btn{flex:1;min-width:0;max-width:none;margin:0;padding:13px 8px;font-size:15px}
+.task .ans{flex-direction:column!important;align-items:stretch!important;gap:7px!important;background:#eef4ff;border-top:2px solid #1f6bff!important}
+.task .ans .hd,.task .ans .in{width:100%;max-width:440px;margin:0 auto}
+.task .ans .hd{font-size:12.5px;color:#1f4fbf;line-height:1.35}
+.task .ans .hd b{display:inline-block;background:#1f6bff;color:#fff;border-radius:6px;padding:2px 6px;margin-right:5px;font-size:11.5px}
+.task .ans .in{display:flex;gap:8px;align-items:center}
+.task .ans select{border-color:#9db8f2}
+.task .ans .btn:disabled{background:#a9b6cf;color:#fff}
+.task .ans .btn:not(:disabled){box-shadow:0 0 0 0 rgba(31,107,255,.5);animation:okp 1.4s ease-in-out infinite}
+@keyframes okp{0%,100%{box-shadow:0 0 0 0 rgba(31,107,255,.5)}50%{box-shadow:0 0 0 6px rgba(31,107,255,0)}}
 .modal{position:fixed;inset:0;background:rgba(10,12,16,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .modal .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
 /* 문항 */
@@ -93,7 +102,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261202h'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261202i'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -272,11 +281,12 @@ function rTask(s) {
     ${again ? `<div style="background:#eaf1ff;color:#1f4fb8;font-size:13px;padding:7px 12px">같은 상황에서 앱 화면이 <b>조금 바뀌었어요</b>. 이 화면을 써 보고 다시 한 번 정해 주세요.</div>` : ''}
     <div class="frame"><iframe id="fr" title="앱 화면" src="${CFG.PROTO}?study=1&mode=${s.mode}&n=${n}&p=${S.pid}&v=${CFG.BUILD}"></iframe></div>
     <div class="ans">
-      <div class="row"><label>정한 출발 시각</label>
+      <div class="hd"><b>마지막 단계</b> 출발 시각을 고르고 버튼을 누르면 이 화면이 끝나요</div>
+      <div class="in"><div class="row"><label>정한 출발 시각</label>
         <select id="hh"><option value="">출발 시</option>${hours.map(h => `<option value="${h}">${hl(h)}</option>`).join('')}</select>
         <select id="mm"><option value="">분</option>${Array.from({ length: 60 }, (_, i) => `<option value="${i}">${String(i).padStart(2, '0')}분</option>`).join('')}</select>
       </div>
-      <button class="btn" id="ok" disabled>이 시각으로 정했어요</button>
+      <button class="btn" id="ok" disabled>이 시각으로 정했어요</button></div>
     </div>
   </div>`;
   taskT0 = performance.now();
