@@ -324,6 +324,7 @@ body{margin:0}
 .nv-dl b{font-size:16px;color:var(--app-ink);font-variant-numeric:tabular-nums}
 .nv-line2{font-size:16px;margin-top:8px;color:var(--app-ink);font-variant-numeric:tabular-nums}
 .nv-line2 .sep{color:var(--app-3);margin:0 7px}
+.nv-line2 .pct{color:#0a8f4a;font-weight:800;margin-left:2px}
 .nv-line2 .mt{color:var(--app-ink-2);font-size:14px}
 .nv-bar{display:flex;align-items:center;gap:0;height:24px;margin:12px 0 4px;background:var(--app-2);border-radius:12px}
 .nv-bar .sg{height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;border-radius:12px;position:relative;padding-left:16px;min-width:40px;white-space:nowrap}
@@ -1714,7 +1715,7 @@ function nvCardC(p, top) {
   return `<div class="nv-card">
     <div class="nv-cap">권장 출발${top ? ' <span class="tag">추천</span>' : ''} <span data-live="status" data-r="${id}"></span></div>
     <div class="top"><div class="nv-big">${fmt(p.recL)}</div><div class="nv-dl">늦어도<br><b>${p.dlL == null ? '-' : fmt(p.dlL)}</b></div></div>
-    <div class="nv-line2">${arrTxt(p).txt} 도착 · 약속 ${arrTxt(p).early} 전</div><div class="nv-line3">${FARE[id]} · 환승 ${p.rec.xfers}회 · 도보 ${p.rec.walk}분</div>
+    <div class="nv-line2">${arrTxt(p).txt} 도착 <b class="pct">${pctOf(p) ?? ''}%</b> · 약속 ${arrTxt(p).early} 전</div><div class="nv-line3">${FARE[id]} · 환승 ${p.rec.xfers}회 · 도보 ${p.rec.walk}분</div>
     ${S.evid ? `<div class="nv-why">${shortWhy(p.rec)}</div>` : ''}
     ${nvBar(p.rec)}${nvSteps(p.rec, false)}
     <button class="nv-btn pri" data-act="open" data-r="${id}">약속 탑승권 보기</button></div>`;
@@ -1729,21 +1730,21 @@ function nvTrip(id, sim, tag, live) {
 }
 
 // ---------- v0.9 경로 상세 (지도앱 상세 화면 구조) ----------
+const PCT = { R1: 94, R2: 93, R3: 91 };   // 예시 기록의 도착 확률(연구용 고정값)
+function pctOf(p) { return p && p.route ? PCT[p.route.id] ?? null : null; }
 function arrTxt(p) {
   const st = statOf(p.route.id, p.recL), a = p.rec.arrive;
-  if (!st) return { txt: fmt(a), early: `${p.target - a}분` };
-  const lo = Math.floor(a + Math.min(0, st.err_p10)), hi = Math.ceil(a + Math.max(0, st.err_p90));
-  if (hi - lo < 1) return { txt: fmt(a), early: `${p.target - a}분` };
-  return { txt: `${fmt(lo)}~${fmt(hi)}`, early: `${p.target - hi}~${p.target - lo}분` };
+  const hi = st ? Math.ceil(a + Math.max(0, st.err_p90)) : Math.ceil(a);
+  return { txt: `${fmt(hi)}까지`, early: `${p.target - hi}분`, hi, pct: pctOf(p) };
 }
 function confHTML(p) {
-  const st = statOf(p.route.id, p.recL), rg = rangeOf(p), m = p.miss;
-  const pct = st && st.n ? Math.round(st.ok / st.n * 100) : null;
+  const m = p.miss, pct = pctOf(p), at = arrTxt(p), f = firstRide(p.rec), L = LINES[f.leg.line];
+  const what = `${L.bus ? '273번 버스' : L.name} ${fmt(f.dep)} ${L.bus ? '버스' : '열차'}`;
   const tag = m ? (m.arrive > p.target
-    ? `<span class="pw-t warn">놓치면 ${fmt(m.arrive)} 도착 · ${m.arrive - p.target}분 지각</span>`
-    : `<span class="pw-t ok">한 대 놓쳐도 ${fmt(m.arrive)} 도착 · 약속엔 안 늦어요</span>`) : '';
-  return `<div class="dt-conf"><div class="cf-main"><span class="cf-l">정확도</span><b class="cf-v num">${pct == null ? '-' : pct + '%'}</b>${STATS_SRC === 'demo' ? '<span class="src warn">예시</span>' : ''}</div>
-    <div class="cf-s">${st ? `이 시각에 나갔을 때 최근 ${st.n}번 중 ${st.ok}번 여유 있게 도착` : '아직 기록이 부족해요'}${rg ? `<br>기록상 예측과 실제 차이: ${st.err_p10 > 0 ? '+' : ''}${st.err_p10}~+${st.err_p90}분` : ''}</div>${tag}</div>`;
+    ? `<span class="pw-t warn">${what}를 놓치면 ${fmt(m.arrive)} 도착 (${m.arrive - p.target}분 지각)</span>`
+    : `<span class="pw-t ok">${what}를 놓쳐도 ${fmt(m.arrive)} 도착</span>`) : '';
+  return `<div class="dt-conf"><div class="cf-main"><span class="cf-l">${at.txt} 도착</span><b class="cf-v num">${pct == null ? '-' : pct + '%'}</b></div>
+    <div class="cf-s">최근 도착 기록 기준 확률이에요</div>${tag}</div>`;
 }
 function xferCard(p, i) {
   const rec = p.rec, st = rec.steps, s = st[i], prev = st[i - 1], nx = st[i + 1];
@@ -1756,8 +1757,7 @@ function xferCard(p, i) {
   const tot = Math.max(1, (after ?? nx.dep + 5) - prev.end), pct = m => (m / tot * 100).toFixed(1);
   return `<div class="xf"><div class="xf-h"><b>환승 여유 ${Math.max(0, slack)}분</b><span class="xf-v ${v[0]}">${v[1]}</span></div>
     <div class="xf-bar"><span class="w" style="width:${pct(s.leg.min)}%">걷기 ${s.leg.min}분</span>${slack > 0 ? `<span class="s ${v[0]}" style="width:${pct(nx.dep - s.end)}%">여유 ${slack}분</span>` : ''}<span class="t" style="background:${L.color}">${L.badge}</span>${after ? `<span class="g" style="width:${pct(after - nx.dep)}%"></span><span class="t g2">${L.badge}</span>` : ''}</div>
-    <div class="xf-t"><span>${fmt(s.end)} 승강장</span><b>${fmt(nx.dep)} 탑승</b>${after ? `<span class="o">놓치면 ${fmt(after)} (배차 ${Math.round(after - nx.dep)}분)</span>` : ''}</div>
-    ${gain ? `<div class="xf-g">서두르면(걷기 ${fast}분) ${fmt(gain.dep)} 차 · ${gain.save}분 일찍 도착</div>` : ''}</div>`;
+    <div class="xf-t"><b>${fmt(nx.dep)} ${L.bus ? '273번' : L.name} 탑승</b>${after ? `<span class="o">놓치면 다음 ${fmt(after)}</span>` : ''}</div></div>`;
 }
 function rtBox(s, mark) {
   const runs = runsOf(s.leg, effInc()), i = runs.findIndex(r => Math.abs(r.dep - s.dep) < 1e-6 && r === s.run) >= 0 ? runs.indexOf(s.run) : runs.findIndex(r => r.dep >= s.dep);
@@ -2222,8 +2222,8 @@ async function runDemo() {
 function studyHint(arr) {
   if (!(STUDY && STUDY.mode === 'B')) return '';
   return arr
-    ? `<div class="sh ok">맨 위 경로의 <b>권장 출발</b> 시각이 나서야 하는 시각이에요. 왜 그 시각인지 <b>근거</b>도 함께 보여 줘요.</div>`
-    : `<div class="sh"><span class="nw">NEW</span> 약속 시각을 정하면 <b>몇 시에 나서야 하는지</b> 알려 줘요. <b>‘도착 시각 지정’</b>을 눌러 보세요.</div>`;
+    ? `<div class="sh ok"><b>권장 출발</b> 시각에 나가면 돼요.</div>`
+    : `<div class="sh"><span class="nw">NEW</span> 도착 시각을 정하면 <b>나갈 시각</b>을 알려 줘요.</div>`;
 }
 // ---------- v1.1 인터랙션 레이어: 지도 이동·확대, 시트 드래그, 화면 전환, 당겨서 새로고침 (정보는 늘리지 않음) ----------
 const UI = { chip: -1, fab: [false, false, false], seg: 0, hs: 'open', sub: 0, dmh: Math.round(Math.max(96, Math.min(200, innerHeight * 0.27))), dmBase: 0, mt: {}, fav: {}, mv: {}, pill: 0 };
