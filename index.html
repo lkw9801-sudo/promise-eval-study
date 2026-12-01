@@ -106,7 +106,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261202t'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261202u'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -248,7 +248,7 @@ function howTo(mode) {
   const first = mode === 'B'
     ? '<b>‘도착 시각 지정’</b>을 누르면 도착 시각을 정할 수 있어요.'
     : '<b>‘오늘 ○○ 출발’</b>을 누르면 출발 시각을 바꿀 수 있어요.';
-  return `<div class="card"><p><b>이 화면 사용법</b></p><ul class="sl"><li>${first}</li><li>경로를 누르면 자세한 정보가 나와요.</li></ul></div>`;
+  return `<div class="card"><p><b>이 화면 사용법</b></p><ul class="sl"><li>평소 쓰던 지도 앱과 사용 방법이 비슷해요.</li><li>${first}</li><li>경로를 누르면 자세한 정보가 나와요.</li></ul></div>`;
 }
 function rBrief(s) {
   $app.innerHTML = page(`
