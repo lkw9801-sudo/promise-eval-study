@@ -109,7 +109,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261203q'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261203r'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -200,10 +200,10 @@ function bar() {
   return `<div class="bar"><span>${Math.min(S.i + 1, total)} / ${total}</span><div class="pg"><i style="width:${Math.round(S.i / total * 100)}%"></i></div></div>`;
 }
 function page(inner) { return bar() + `<div class="wrap">${inner}</div>`; }
-function scnText(scn) {
+function scnText(scn, second) {
   return `<div class="scn"><b>상황</b><ul class="sl">
     <li>지금 <b>낮 12시 50분</b>, <b>홍대입구역 근처 카페</b>에 있어요.</li>
-    <li>오늘 <b>${SCN[scn].label}</b>, <b>경복궁 광화문(정문)</b>에서 약속이 있어요.</li>
+    <li>오늘 <b${second ? ' style="color:#e5322d"' : ''}>${SCN[scn].label}</b>, <b>경복궁 광화문(정문)</b>에서 약속이 있어요.</li>
     <li>약속보다 <b>10분 일찍</b> 도착하고 싶어요.</li></ul></div>`;
 }
 
@@ -255,7 +255,7 @@ function howTo(mode) {
 function rBrief(s) {
   $app.innerHTML = page(`
     <h2>이제 앱을 직접 써 볼게요</h2>
-    ${scnText(s.scn)}
+    ${scnText(s.scn, (S.steps[S.i + 1] || {}).n === 2)}
     ${howTo(s.mode)}
     <div class="card"><p><b>할 일</b></p><p style="margin:0">앱으로 경로를 살펴보고, <b>몇 시에 출발할지</b> 정해 화면 아래에 입력해 주세요.</p></div>
     <button class="btn" id="go">앱 열기</button>`);
@@ -288,7 +288,7 @@ function rTask(s) {
   const chk = () => { ok.disabled = !(hh.value !== '' && mm.value !== ''); };
   hh.onchange = mm.onchange = chk;
   document.getElementById('rv').onclick = () => {
-    const m = el(`<div class="modal"><div class="sheet">${scnText(s.scn)}<button class="btn" id="cl">닫기</button></div></div>`);
+    const m = el(`<div class="modal"><div class="sheet">${scnText(s.scn, s.n === 2)}<button class="btn" id="cl">닫기</button></div></div>`);
     document.body.appendChild(m); m.querySelector('#cl').onclick = () => m.remove(); m.onclick = e => { if (e.target === m) m.remove(); };
   };
   ok.onclick = async () => {
