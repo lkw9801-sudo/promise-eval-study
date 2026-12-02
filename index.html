@@ -109,7 +109,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261203m'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261203n'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -133,7 +133,7 @@ const ITEMS = [
   ['q_conf', '이 화면을 바탕으로 언제 출발할지 결정할 수 있다는 확신이 든다.'],
   ['q_late', '내가 정한 출발 시각에 나가면 약속에 늦지 않을 것 같다.'],
   ['q_calm', '이 화면을 보니 마음이 놓인다.'],
-  ['q_recheck', '출발하기 전에 같은 조건의 경로를 다시 검색해 보고 싶다.'],
+  ['q_recheck', '출발하기 전에 같은 조건의 경로를 다시 검색할 것 같다.'],
   ['q_use', '실제 약속이 있다면 이 화면을 쓰고 싶다.']
 ];
 const APPS = ['네이버지도', '카카오맵', '구글 지도', '티맵', '기타'];
