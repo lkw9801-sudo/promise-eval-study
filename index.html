@@ -109,7 +109,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261203p'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261203q'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -126,11 +126,9 @@ const GROUPS = {
   2: [['B', 'S1'], ['A', 'S2']]
 };
 const ITEMS = [
-  ['q_easy', '이 화면으로 출발 시각을 정하는 일은 전반적으로 쉬웠다.'],
   ['q_calc', '출발 시각을 정하려면 시간을 직접 계산해야 했다.'],
   ['q_complex', '화면에 정보가 너무 많아 복잡하게 느껴졌다.'],
   ['q_why', '이 화면을 보고, 왜 그 시각에 출발해야 하는지 이해할 수 있었다.'],
-  ['q_conf', '이 화면을 바탕으로 언제 출발할지 결정할 수 있다는 확신이 든다.'],
   ['q_late', '내가 정한 출발 시각에 나가면 약속에 늦지 않을 것 같다.'],
   ['q_worry', '이 화면을 보고도 늦을까 봐 걱정된다.'],
   ['q_recheck', '출발하기 전에 같은 조건의 경로를 다시 검색할 것 같다.'],
@@ -181,7 +179,7 @@ function go(d) { S.i = Math.max(0, Math.min(S.steps.length - 1, S.i + d)); save(
 // ===== 전송(구글폼) =====
 async function send(stage, data) {
   const payload = { v: CFG.VERSION, pid: S.pid, group: S.group, stage, t: new Date().toISOString(), test: TEST || undefined,
-    ua: navigator.userAgent.slice(0, 110), vw: innerWidth, vh: innerHeight, order: GROUPS[S.group].map(x => x.join('/')), data };
+    ua: navigator.userAgent.slice(0, 110), vw: innerWidth, vh: innerHeight, build: CFG.BUILD, order: GROUPS[S.group].map(x => x.join('/')), data };
   const body = new FormData(); body.append(CFG.ENTRY, JSON.stringify(payload));
   if (DRY || false) { S.sent[stage] = 'dry'; save(); return 'dry'; }
   try { await fetch(CFG.FORM_URL, { method: 'POST', mode: 'no-cors', body }); S.sent[stage] = 'ok'; }
@@ -223,7 +221,7 @@ function render() {
 function rIntro() {
   $app.innerHTML = page(`
     <h1>길찾기 화면 평가</h1>
-    <p class="muted">홍익대학교 UX디자인 6조 · 약 12분</p>
+    <p class="muted">홍익대학교 UX디자인 6조 · 약 9분</p>
     <div class="card">
       <p style="margin:0 0 6px">지도 앱 화면 두 가지로 <b>출발 시각을 정해 보고</b> 평가합니다.</p>
       <ul class="list">
