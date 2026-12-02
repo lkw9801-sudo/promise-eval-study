@@ -109,7 +109,7 @@ const CFG = {
   ENTRY: 'entry.650997394',
   PROTO: 'proto.html',
   VERSION: 'runner-1',
-  BUILD: '20261203r'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
+  BUILD: '20261203s'   // 앱 화면(proto.html)을 고쳐 올릴 때마다 값을 바꿔서 브라우저 캐시를 피함
 };
 const qs = new URLSearchParams(location.search);
 const DRY = qs.get('dry') === '1';            // 시험용: 전송하지 않음
@@ -221,7 +221,7 @@ function render() {
 function rIntro() {
   $app.innerHTML = page(`
     <h1>길찾기 화면 평가</h1>
-    <p class="muted">홍익대학교 UX디자인 6조 · 약 9분</p>
+    <p class="muted">홍익대학교 UX디자인 6조 · 약 6분</p>
     <div class="card">
       <p style="margin:0 0 6px">지도 앱 화면 두 가지로 <b>출발 시각을 정해 보고</b> 평가합니다.</p>
       <ul class="list">
